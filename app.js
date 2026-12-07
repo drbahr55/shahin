@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const SB_URL = '__SB_URL__';
-const SB_KEY = '__SB_KEY__';
+const SB_URL = 'https://xiosgjflznjnqaspqjkm.supabase.co';
+const SB_KEY = 'sb_publishable_KFKdEFnZhpyT2QUzfpt4cQ_DOYKLMgU';
 const sb = createClient(SB_URL, SB_KEY);
 const MEDIA_BASE = SB_URL + '/storage/v1/object/public/shahin-media/';
 const media = (p) => (!p ? p : (/^https?:|^data:|^blob:/.test(p) ? p : MEDIA_BASE + String(p).replace(/^\.?\//, '')));
@@ -99,10 +99,10 @@ function loginView(err = '') {
       <em>نظام إدارة المحل</em>
     </div>
     ${err ? `<p style="color:var(--bad);font-size:12px;text-align:center;margin:0 0 10px">${esc(err)}</p>` : ''}
-    <div class="f"><label>اسم المستخدم</label><input id="lu" autocomplete="username" dir="ltr" placeholder="admin"></div>
+    <div class="f"><label>اسم المستخدم</label><input id="lu" autocomplete="username" dir="ltr" placeholder="owner"></div>
     <div class="f"><label>كلمة المرور</label><input id="lp" type="password" autocomplete="current-password" dir="ltr" placeholder="••••••"></div>
     <button class="btn wide" id="lgo">دخول</button>
-    <p class="muted" style="font-size:11px;text-align:center;margin:12px 0 0">الدخول للموظفين فقط</p>
+    <p class="muted" style="font-size:11px;text-align:center;margin:12px 0 0">دخول صاحب المحل</p>
   </div></div>`;
   const go = async () => {
     const u = $('#lu').value.trim().toLowerCase();
@@ -160,7 +160,7 @@ const NAV = [
 
 function header() {
   return `<div class="top"><div class="brand"><i>S</i> SHAHIN</div>
-    <div class="who"><b>${esc(S.me.full_name || S.me.username)}</b> · ${S.me.role === 'admin' ? 'مدير' : 'كاشير'}
+    <div class="who"><b>${esc(S.me.full_name || S.me.username)}</b>
     <button class="mini" id="logout">خروج</button></div></div>`;
 }
 
@@ -180,7 +180,6 @@ function render() {
   else if (S.page === 'items') itemsView(m);
   else if (S.page === 'orders') ordersView(m);
   else if (S.page === 'reports') reportView(m);
-  else if (S.page === 'staff') staffView(m);
   else if (S.page === 'settings') settingsView(m);
   paintCart();
 }
@@ -195,8 +194,6 @@ function homeView(main) {
       <button class="tile" data-go="orders"><span class="ic">✉</span><b>الطلبات</b><span>طلبات لينك العميل</span></button>
       <button class="tile" data-go="items"><span class="ic">▤</span><b>الأصناف والمخزون</b><span>مقاسات وألوان وأسعار</span></button>
       <button class="tile" data-go="reports"><span class="ic">◱</span><b>التقارير</b><span>اليوم والشهر والأكثر مبيعاً</span></button>
-      ${isAdmin() ? `<button class="tile" data-go="staff"><span class="ic">☰</span><b>الموظفين</b><span>صلاحيات المدير والكاشير</span></button>
-      <button class="tile" data-go="settings"><span class="ic">⚙</span><b>الإعدادات</b><span>المحل والواتساب ولينك العميل</span></button>` : ''}
     </div>
     <div class="card" style="margin-top:12px"><h3>النهارده <span class="badge">${num(t.count)} فاتورة</span></h3>
       <div class="stats">
