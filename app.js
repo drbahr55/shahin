@@ -14,7 +14,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (n) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(n) || 0);
-const money = (n) => (n == null || n === '' || isNaN(Number(n)) ? 'Ø§Ø³Ø£Ù Ø¹ÙÙ Ø§ÙØ³Ø¹Ø±' : num(n) + ' Ø¬.Ù');
+const money = (n) => (n == null || n === '' || isNaN(Number(n)) ? 'اسأل على السعر' : num(n) + ' ج.م');
 const isAdmin = () => S.me && S.me.role === 'admin';
 
 /* ---------- items helpers ---------- */
@@ -32,13 +32,13 @@ const stockOf = (it) => {
   if (v.length) return v.reduce((a, x) => a + (Number(x.q) || 0), 0);
   return Number(it.stock) || 0;
 };
-const labelOf = (v) => [v.s, v.c].filter(Boolean).join(' Â· ');
+const labelOf = (v) => [v.s, v.c].filter(Boolean).join(' · ');
 const priceText = (it) => {
   const ps = pricesOf(it);
-  if (!ps.length) return 'Ø§Ø³Ø£Ù Ø¹ÙÙ Ø§ÙØ³Ø¹Ø±';
+  if (!ps.length) return 'اسأل على السعر';
   const mn = Math.min(...ps);
   const multi = vs(it).filter((v) => vp(v) != null).length > 1;
-  return multi ? 'ÙÙ ' + num(mn) + ' Ø¬.Ù' : num(mn) + ' Ø¬.Ù';
+  return multi ? 'من ' + num(mn) + ' ج.م' : num(mn) + ' ج.م';
 };
 
 function toast(msg) {
@@ -51,13 +51,13 @@ function toast(msg) {
 
 function errm(e) {
   const m = String((e && (e.message || e.error_description || e.details || e)) || '');
-  if (/Invalid login credentials/i.test(m)) return 'Ø§Ø³Ù Ø§ÙÙØ³ØªØ®Ø¯Ù Ø£Ù ÙÙÙØ© Ø§ÙÙØ±ÙØ± ØºÙØ·';
-  if (/ÙØ­Ø¬ÙØ²|duplicate key/i.test(m)) return 'Ø§ÙØ§Ø³Ù ÙØ­Ø¬ÙØ² Ø¨Ø§ÙÙØ¹ÙØ Ø¬Ø±ÙØ¨ Ø­Ø§Ø¬Ø© ØªØ§ÙÙØ©';
-  if (/Failed to fetch|NetworkError|Load failed|fetch/i.test(m)) return 'ÙÙÙØ´ Ø§ØªØµØ§Ù. Ø§ØªØ£ÙØ¯ ÙÙ Ø§ÙØ¥ÙØªØ±ÙØª ÙØ¬Ø±ÙØ¨ ØªØ§ÙÙ';
-  if (/JWT|session|refresh/i.test(m)) return 'Ø§ÙØ¬ÙØ³Ø© Ø§ÙØªÙØª. Ø³Ø¬ÙÙ Ø§ÙØ¯Ø®ÙÙ ØªØ§ÙÙ';
-  if (/row-level security|permission/i.test(m)) return 'ÙØ´ ÙØ³ÙÙØ­ Ø¨Ø§ÙØ¹ÙÙÙØ© Ø¯Ù ÙØ­Ø³Ø§Ø¨Ù';
-  if (/[Ø-Û¿]/.test(m)) return m;
-  return 'Ø­ØµÙØª ÙØ´ÙÙØ© ÙÙØ­ØµÙØ´ Ø­ÙØ¸. Ø¬Ø±ÙØ¨ ØªØ§ÙÙØ ÙÙÙ Ø§ØªÙØ±Ø±Øª ÙÙÙÙ Ø§ÙÙØ¯ÙØ±.';
+  if (/Invalid login credentials/i.test(m)) return 'اسم المستخدم أو كلمة المرور غلط';
+  if (/محجوز|duplicate key/i.test(m)) return 'الاسم محجوز بالفعل، جرّب حاجة تانية';
+  if (/Failed to fetch|NetworkError|Load failed|fetch/i.test(m)) return 'مفيش اتصال. اتأكد من الإنترنت وجرّب تاني';
+  if (/JWT|session|refresh/i.test(m)) return 'الجلسة انتهت. سجّل الدخول تاني';
+  if (/row-level security|permission/i.test(m)) return 'مش مسموح بالعملية دي لحسابك';
+  if (/[؀-ۿ]/.test(m)) return m;
+  return 'حصلت مشكلة ومحصلش حفظ. جرّب تاني، ولو اتكررت كلّم المدير.';
 }
 
 function modal(html) {
@@ -94,23 +94,23 @@ function loginView(err = '') {
     <div class="lg">
       <div class="mark">S</div>
       <h1>SHAHIN</h1><span>STORE</span>
-      <em>ÙØ¸Ø§Ù Ø¥Ø¯Ø§Ø±Ø© Ø§ÙÙØ­Ù</em>
+      <em>نظام إدارة المحل</em>
     </div>
     ${err ? `<p style="color:var(--bad);font-size:12px;text-align:center;margin:0 0 10px">${esc(err)}</p>` : ''}
-    <div class="f"><label>Ø§Ø³Ù Ø§ÙÙØ³ØªØ®Ø¯Ù</label><input id="lu" autocomplete="username" dir="ltr" placeholder="admin"></div>
-    <div class="f"><label>ÙÙÙØ© Ø§ÙÙØ±ÙØ±</label><input id="lp" type="password" autocomplete="current-password" dir="ltr" placeholder="â¢â¢â¢â¢â¢â¢"></div>
-    <button class="btn wide" id="lgo">Ø¯Ø®ÙÙ</button>
-    <p class="muted" style="font-size:11px;text-align:center;margin:12px 0 0">Ø§ÙØ¯Ø®ÙÙ ÙÙÙÙØ¸ÙÙÙ ÙÙØ·</p>
+    <div class="f"><label>اسم المستخدم</label><input id="lu" autocomplete="username" dir="ltr" placeholder="admin"></div>
+    <div class="f"><label>كلمة المرور</label><input id="lp" type="password" autocomplete="current-password" dir="ltr" placeholder="••••••"></div>
+    <button class="btn wide" id="lgo">دخول</button>
+    <p class="muted" style="font-size:11px;text-align:center;margin:12px 0 0">الدخول للموظفين فقط</p>
   </div></div>`;
   const go = async () => {
     const u = $('#lu').value.trim().toLowerCase();
     const p = $('#lp').value;
-    if (!u || !p) return toast('Ø§ÙØªØ¨ Ø§Ø³Ù Ø§ÙÙØ³ØªØ®Ø¯Ù ÙÙÙÙØ© Ø§ÙÙØ±ÙØ±');
-    const btn = $('#lgo'); btn.disabled = true; btn.textContent = 'Ø¨ÙØ¯Ø®Ùâ¦';
+    if (!u || !p) return toast('اكتب اسم المستخدم وكلمة المرور');
+    const btn = $('#lgo'); btn.disabled = true; btn.textContent = 'بيدخل…';
     const { error } = await sb.auth.signInWithPassword({ email: u + DOMAIN, password: p });
-    if (error) { btn.disabled = false; btn.textContent = 'Ø¯Ø®ÙÙ'; return loginView(errm(error)); }
+    if (error) { btn.disabled = false; btn.textContent = 'دخول'; return loginView(errm(error)); }
     const ok = await loadMe();
-    if (!ok) return loginView('Ø§ÙØ­Ø³Ø§Ø¨ ÙØªÙÙÙ. ÙÙÙÙ Ø§ÙÙØ¯ÙØ±.');
+    if (!ok) return loginView('الحساب متوقف. كلّم المدير.');
     await loadAll();
     render();
   };
@@ -149,17 +149,17 @@ async function loadToday() {
 
 /* ---------- shell ---------- */
 const NAV = [
-  { k: 'home', t: 'Ø§ÙØ±Ø¦ÙØ³ÙØ©', i: 'â' },
-  { k: 'cashier', t: 'ÙØ§Ø´ÙØ±', i: 'â' },
-  { k: 'items', t: 'Ø§ÙØ£ØµÙØ§Ù', i: 'â¤' },
-  { k: 'orders', t: 'Ø§ÙØ·ÙØ¨Ø§Øª', i: 'â' },
-  { k: 'reports', t: 'Ø§ÙØªÙØ§Ø±ÙØ±', i: 'â±' },
+  { k: 'home', t: 'الرئيسية', i: '◈' },
+  { k: 'cashier', t: 'كاشير', i: '⌂' },
+  { k: 'items', t: 'الأصناف', i: '▤' },
+  { k: 'orders', t: 'الطلبات', i: '✉' },
+  { k: 'reports', t: 'التقارير', i: '◱' },
 ];
 
 function header() {
   return `<div class="top"><div class="brand"><i>S</i> SHAHIN</div>
-    <div class="who"><b>${esc(S.me.full_name || S.me.username)}</b> Â· ${S.me.role === 'admin' ? 'ÙØ¯ÙØ±' : 'ÙØ§Ø´ÙØ±'}
-    <button class="mini" id="logout">Ø®Ø±ÙØ¬</button></div></div>`;
+    <div class="who"><b>${esc(S.me.full_name || S.me.username)}</b> · ${S.me.role === 'admin' ? 'مدير' : 'كاشير'}
+    <button class="mini" id="logout">خروج</button></div></div>`;
 }
 
 function navBar() {
@@ -187,19 +187,19 @@ function homeView(main) {
   const t = S.today || { total: 0, count: 0 };
   const low = S.items.filter((it) => { const s = stockOf(it); return s != null && s <= 3; }).length;
   main.innerHTML = `
-    <h2 class="pg">Ø£ÙÙØ§Ù ${esc((S.me.full_name || '').split(' ')[0])}<span>${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })}</span></h2>
+    <h2 class="pg">أهلاً ${esc((S.me.full_name || '').split(' ')[0])}<span>${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })}</span></h2>
     <div class="tiles">
-      <button class="tile" data-go="cashier"><span class="ic">â</span><b>ÙØ§Ø´ÙØ± Ø¨ÙØ¹</b><span>Ø¨ÙØ¹ Ø³Ø±ÙØ¹ ÙÙØ§ØªÙØ±Ø©</span></button>
-      <button class="tile" data-go="orders"><span class="ic">â</span><b>Ø§ÙØ·ÙØ¨Ø§Øª</b><span>Ø·ÙØ¨Ø§Øª ÙÙÙÙ Ø§ÙØ¹ÙÙÙ</span></button>
-      <button class="tile" data-go="items"><span class="ic">â¤</span><b>Ø§ÙØ£ØµÙØ§Ù ÙØ§ÙÙØ®Ø²ÙÙ</b><span>ÙÙØ§Ø³Ø§Øª ÙØ£ÙÙØ§Ù ÙØ£Ø³Ø¹Ø§Ø±</span></button>
-      <button class="tile" data-go="reports"><span class="ic">â±</span><b>Ø§ÙØªÙØ§Ø±ÙØ±</b><span>Ø§ÙÙÙÙ ÙØ§ÙØ´ÙØ± ÙØ§ÙØ£ÙØ«Ø± ÙØ¨ÙØ¹Ø§Ù</span></button>
-      ${isAdmin() ? `<button class="tile" data-go="staff"><span class="ic">â°</span><b>Ø§ÙÙÙØ¸ÙÙÙ</b><span>ØµÙØ§Ø­ÙØ§Øª Ø§ÙÙØ¯ÙØ± ÙØ§ÙÙØ§Ø´ÙØ±</span></button>
-      <button class="tile" data-go="settings"><span class="ic">â</span><b>Ø§ÙØ¥Ø¹Ø¯Ø§Ø¯Ø§Øª</b><span>Ø§ÙÙØ­Ù ÙØ§ÙÙØ§ØªØ³Ø§Ø¨ ÙÙÙÙÙ Ø§ÙØ¹ÙÙÙ</span></button>` : ''}
+      <button class="tile" data-go="cashier"><span class="ic">⌂</span><b>كاشير بيع</b><span>بيع سريع وفاتورة</span></button>
+      <button class="tile" data-go="orders"><span class="ic">✉</span><b>الطلبات</b><span>طلبات لينك العميل</span></button>
+      <button class="tile" data-go="items"><span class="ic">▤</span><b>الأصناف والمخزون</b><span>مقاسات وألوان وأسعار</span></button>
+      <button class="tile" data-go="reports"><span class="ic">◱</span><b>التقارير</b><span>اليوم والشهر والأكثر مبيعاً</span></button>
+      ${isAdmin() ? `<button class="tile" data-go="staff"><span class="ic">☰</span><b>الموظفين</b><span>صلاحيات المدير والكاشير</span></button>
+      <button class="tile" data-go="settings"><span class="ic">⚙</span><b>الإعدادات</b><span>المحل والواتساب ولينك العميل</span></button>` : ''}
     </div>
-    <div class="card" style="margin-top:12px"><h3>Ø§ÙÙÙØ§Ø±Ø¯Ù <span class="badge">${num(t.count)} ÙØ§ØªÙØ±Ø©</span></h3>
+    <div class="card" style="margin-top:12px"><h3>النهارده <span class="badge">${num(t.count)} فاتورة</span></h3>
       <div class="stats">
-        <div class="stat"><b>${money(t.total)}</b><span>Ø¥Ø¬ÙØ§ÙÙ Ø§ÙÙØ¨ÙØ¹Ø§Øª</span></div>
-        <div class="stat"><b>${num(low)}</b><span>Ø£ØµÙØ§Ù ÙØ®Ø²ÙÙÙØ§ ÙØ±Ø¨ ÙØ®ÙØµ</span></div>
+        <div class="stat"><b>${money(t.total)}</b><span>إجمالي المبيعات</span></div>
+        <div class="stat"><b>${num(low)}</b><span>أصناف مخزونها قرب يخلص</span></div>
       </div>
     </div>`;
   $$('[data-go]').forEach((b) => b.onclick = () => { S.page = b.dataset.go; render(); });
@@ -215,22 +215,22 @@ const filtered = () => {
 function cashierView(main) {
   const list = filtered();
   main.innerHTML = `
-    <div class="searchbox"><input id="q" placeholder="Ø¯ÙÙØ± Ø¹ÙÙ ØµÙÙ..." value="${esc(S.q)}"></div>
-    <div class="cats"><button class="cat ${S.cat === 'all' ? 'on' : ''}" data-cat="all">Ø§ÙÙÙ</button>
+    <div class="searchbox"><input id="q" placeholder="دوّر على صنف..." value="${esc(S.q)}"></div>
+    <div class="cats"><button class="cat ${S.cat === 'all' ? 'on' : ''}" data-cat="all">الكل</button>
       ${cats().map((c) => `<button class="cat ${S.cat === c ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     ${list.length ? `<div class="grid">${list.map((it) => {
       const ok = hasPrice(it);
       const st = stockOf(it);
       const out = st != null && st <= 0;
       const low = st != null && st > 0 && st <= 3;
-      const badge = !ok ? 'Ø¨Ø¯ÙÙ Ø³Ø¹Ø±' : out ? 'Ø®ÙØµØ§Ù' : (st != null ? 'ÙØªØ§Ø­ ' + num(st) : '');
+      const badge = !ok ? 'بدون سعر' : out ? 'خلصان' : (st != null ? 'متاح ' + num(st) : '');
       return `<button class="it" data-add="${it.id}" ${out ? 'disabled' : ''}>
         ${badge ? `<span class="st ${!ok || out ? 'out' : low ? 'low' : ''}">${badge}</span>` : ''}
         ${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">` : `<div style="aspect-ratio:3/4;background:var(--card2)"></div>`}
         <div class="body"><b>${esc(it.name)}</b><div class="pr">${priceText(it)}</div></div>
       </button>`;
-    }).join('')}</div>` : `<div class="empty">${S.items.length ? 'ÙÙÙØ´ ÙØªØ§Ø¦Ø¬ ÙÙØ¨Ø­Ø«' : 'ÙØ³Ù ÙÙÙØ´ Ø£ØµÙØ§Ù. Ø±ÙØ­ Â«Ø§ÙØ£ØµÙØ§ÙÂ» ÙØ¶ÙÙ Ø£ÙÙ ØµÙÙ Ø¨ØµÙØ±ØªÙ ÙÙÙØ§Ø³Ø§ØªÙ.'}</div>`}
-    <p class="note muted" style="text-align:center;font-size:11.5px">Ø¥Ø¬ÙØ§ÙÙ Ø§ÙÙÙØ§Ø±Ø¯Ù: ${money(S.today ? S.today.total : 0)}</p>`;
+    }).join('')}</div>` : `<div class="empty">${S.items.length ? 'مفيش نتائج للبحث' : 'لسه مفيش أصناف. روح «الأصناف» وضيف أول صنف بصورته ومقاساته.'}</div>`}
+    <p class="note muted" style="text-align:center;font-size:11.5px">إجمالي النهارده: ${money(S.today ? S.today.total : 0)}</p>`;
   const qi = $('#q');
   qi.oninput = () => { S.q = qi.value; const pos = qi.selectionStart; render(); const n = $('#q'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
   $$('[data-cat]').forEach((b) => b.onclick = () => { S.cat = b.dataset.cat; render(); });
@@ -242,21 +242,21 @@ function addItem(it) {
   const v = vs(it);
   const usable = v.filter((x) => vp(x) != null && (!it.track_stock || (Number(x.q) || 0) > 0));
   if (v.length && usable.length) return variantPicker(it, usable);
-  if (!hasPrice(it)) return toast('Ø§ÙØ³Ø¹Ø± ÙØ´ ÙØªØ³Ø¬Ù â Ø§ÙØªØ­ Â«Ø§ÙØ£ØµÙØ§ÙÂ» ÙØ­Ø· Ø§ÙØ³Ø¹Ø±');
+  if (!hasPrice(it)) return toast('السعر مش متسجل — افتح «الأصناف» وحط السعر');
   pushCart(it, null);
 }
 
 function variantPicker(it, list) {
-  const m = modal(`<h3><span>${esc(it.name)}</span><button class="x" data-close="1">â</button></h3>
-    <p class="muted" style="margin:0 0 8px;font-size:12px">Ø§Ø®ØªØ§Ø± Ø§ÙÙÙØ§Ø³ / Ø§ÙÙÙÙ</p>
+  const m = modal(`<h3><span>${esc(it.name)}</span><button class="x" data-close="1">✕</button></h3>
+    <p class="muted" style="margin:0 0 8px;font-size:12px">اختار المقاس / اللون</p>
     <div class="sizebtns">${list.map((v, i) => `<button data-v="${i}">
-      ${esc(labelOf(v) || 'ÙÙØ§Ø³ ÙØ§Ø­Ø¯')}<small>${vp(v) != null ? money(vp(v)) : 'Ø§Ø³Ø£Ù Ø¹ÙÙ Ø§ÙØ³Ø¹Ø±'}${it.track_stock ? ' Â· Ø¨Ø§ÙÙ ' + num(v.q) : ''}</small></button>`).join('')}</div>`);
+      ${esc(labelOf(v) || 'مقاس واحد')}<small>${vp(v) != null ? money(vp(v)) : 'اسأل على السعر'}${it.track_stock ? ' · باقي ' + num(v.q) : ''}</small></button>`).join('')}</div>`);
   $$('[data-v]', m).forEach((b) => b.onclick = () => { const v = list[Number(b.dataset.v)]; m.remove(); pushCart(it, v); });
 }
 
 function pushCart(it, v) {
   const price = v ? vp(v) : (pricesOf(it)[0] != null ? pricesOf(it)[0] : null);
-  if (price == null) return toast('Ø§ÙØ³Ø¹Ø± ÙØ´ ÙØªØ³Ø¬Ù ÙÙÙØ·Ø¹Ø© Ø¯Ù');
+  if (price == null) return toast('السعر مش متسجل للقطعة دي');
   const s = v ? v.s || '' : '';
   const c = v ? v.c || '' : '';
   const key = it.id + '|' + s + '|' + c;
@@ -264,7 +264,7 @@ function pushCart(it, v) {
   if (found) found.qty += 1;
   else S.cart.push({ key, id: it.id, name: it.name, s, c, price, qty: 1, img: it.img });
   paintCart();
-  toast('Ø§ØªØ¶Ø§Ù ÙÙØ³ÙØ©');
+  toast('اتضاف للسلة');
 }
 
 const cartQty = () => S.cart.reduce((a, l) => a + l.qty, 0);
@@ -274,32 +274,32 @@ function paintCart() {
   const old = document.querySelector('.cartbar');
   if (S.page !== 'cashier' || !S.cart.length) { if (old) old.remove(); return; }
   const html = `<div class="cartbar"><div class="in"><b>${num(cartQty())}</b>
-    <div class="t">ÙÙ Ø§ÙØ³ÙØ© Â· ${money(cartTotal())}</div><button id="opencart">Ø§ÙØ³ÙØ©</button></div></div>`;
+    <div class="t">في السلة · ${money(cartTotal())}</div><button id="opencart">السلة</button></div></div>`;
   if (old) old.outerHTML = html; else document.body.insertAdjacentHTML('beforeend', html);
   const oc = $('#opencart'); if (oc) oc.onclick = cartModal;
 }
 
 function cartModal() {
-  const m = modal(`<h3><span>Ø§ÙØ³ÙØ©</span><button class="x" data-close="1">â</button></h3>
+  const m = modal(`<h3><span>السلة</span><button class="x" data-close="1">✕</button></h3>
     <div id="cl">${S.cart.length ? S.cart.map((l) => `<div class="cartline">
-      <div class="nm"><b>${esc(l.name)}</b><span>${esc(labelOf({ s: l.s, c: l.c }))}${l.s || l.c ? ' Â· ' : ''}${money(l.price)}</span></div>
-      <div class="qty"><button data-minus="${esc(l.key)}">â</button><b>${num(l.qty)}</b><button data-plus="${esc(l.key)}">+</button></div>
+      <div class="nm"><b>${esc(l.name)}</b><span>${esc(labelOf({ s: l.s, c: l.c }))}${l.s || l.c ? ' · ' : ''}${money(l.price)}</span></div>
+      <div class="qty"><button data-minus="${esc(l.key)}">−</button><b>${num(l.qty)}</b><button data-plus="${esc(l.key)}">+</button></div>
       <b style="min-width:72px;text-align:left">${money(l.price * l.qty)}</b>
-    </div>`).join('') : '<p class="muted">Ø§ÙØ³ÙØ© ÙØ§Ø¶ÙØ©</p>'}</div>
-    <div class="f" style="margin-top:10px"><label>ÙÙØ§Ø­Ø¸Ø© Ø¹ÙÙ Ø§ÙÙØ§ØªÙØ±Ø© (Ø§Ø®ØªÙØ§Ø±Ù)</label><input id="snote" placeholder="Ø®ØµÙØ Ø§Ø³Ù Ø§ÙØ¹ÙÙÙØ Ø£Ù Ø­Ø§Ø¬Ø©"></div>
-    <div class="total"><span>Ø§ÙØ¥Ø¬ÙØ§ÙÙ</span><b>${money(cartTotal())}</b></div>
-    <button class="btn wide" id="save" ${S.cart.length ? '' : 'disabled'}>ØªÙ Ø§ÙØ¨ÙØ¹ ÙØ¥ØµØ¯Ø§Ø± Ø§ÙÙØ§ØªÙØ±Ø©</button>`);
+    </div>`).join('') : '<p class="muted">السلة فاضية</p>'}</div>
+    <div class="f" style="margin-top:10px"><label>ملاحظة على الفاتورة (اختياري)</label><input id="snote" placeholder="خصم، اسم العميل، أي حاجة"></div>
+    <div class="total"><span>الإجمالي</span><b>${money(cartTotal())}</b></div>
+    <button class="btn wide" id="save" ${S.cart.length ? '' : 'disabled'}>تم البيع وإصدار الفاتورة</button>`);
   $$('[data-plus]', m).forEach((b) => b.onclick = () => { const l = S.cart.find((x) => x.key === b.dataset.plus); l.qty += 1; m.remove(); paintCart(); cartModal(); });
   $$('[data-minus]', m).forEach((b) => b.onclick = () => { const l = S.cart.find((x) => x.key === b.dataset.minus); l.qty -= 1; if (l.qty <= 0) S.cart = S.cart.filter((x) => x.key !== l.key); m.remove(); paintCart(); cartModal(); });
   const sv = $('#save', m); if (sv) sv.onclick = () => saveSale(m);
 }
 
 async function saveSale(m) {
-  const btn = $('#save', m); btn.disabled = true; btn.textContent = 'Ø¨ÙØ­ÙØ¸â¦';
+  const btn = $('#save', m); btn.disabled = true; btn.textContent = 'بيحفظ…';
   const note = ($('#snote', m).value || '').trim();
   const payload = S.cart.map((l) => ({ id: l.id, s: l.s || '', c: l.c || '', qty: l.qty }));
   const { data, error } = await sb.rpc('record_sale', { p_items: payload, p_note: note });
-  if (error) { toast(errm(error)); btn.disabled = false; btn.textContent = 'ØªÙ Ø§ÙØ¨ÙØ¹ ÙØ¥ØµØ¯Ø§Ø± Ø§ÙÙØ§ØªÙØ±Ø©'; return; }
+  if (error) { toast(errm(error)); btn.disabled = false; btn.textContent = 'تم البيع وإصدار الفاتورة'; return; }
   S.lastSale = { code: (data && data.code) || '', total: (data && data.total) || 0, lines: S.cart.slice(), at: new Date(), note };
   S.cart = [];
   m.remove();
@@ -310,13 +310,13 @@ async function saveSale(m) {
 
 function receiptModal(sale) {
   if (!sale) return;
-  const m = modal(`<h3><span>ÙØ§ØªÙØ±Ø© ${esc(sale.code || '')}</span><button class="x" data-close="1">â</button></h3>
-    <p class="muted" style="margin:0 0 10px;font-size:11.5px">${sale.at.toLocaleString('ar-EG')} Â· ${esc(S.shop.name || 'SHAHIN Store')}</p>
-    ${sale.lines.map((l) => `<div class="cartline"><div class="nm"><b>${esc(l.name)}</b><span>${esc(labelOf({ s: l.s, c: l.c }))}${l.s || l.c ? ' Â· ' : ''}${num(l.qty)} Ã ${money(l.price)}</span></div>
+  const m = modal(`<h3><span>فاتورة ${esc(sale.code || '')}</span><button class="x" data-close="1">✕</button></h3>
+    <p class="muted" style="margin:0 0 10px;font-size:11.5px">${sale.at.toLocaleString('ar-EG')} · ${esc(S.shop.name || 'SHAHIN Store')}</p>
+    ${sale.lines.map((l) => `<div class="cartline"><div class="nm"><b>${esc(l.name)}</b><span>${esc(labelOf({ s: l.s, c: l.c }))}${l.s || l.c ? ' · ' : ''}${num(l.qty)} × ${money(l.price)}</span></div>
       <b style="min-width:72px;text-align:left">${money(l.price * l.qty)}</b></div>`).join('')}
-    <div class="total"><span>Ø§ÙØ¥Ø¬ÙØ§ÙÙ</span><b>${money(sale.total)}</b></div>
+    <div class="total"><span>الإجمالي</span><b>${money(sale.total)}</b></div>
     ${sale.note ? `<p class="muted" style="font-size:11.5px">${esc(sale.note)}</p>` : ''}
-    <button class="btn wide" id="done">ØªÙ</button>`);
+    <button class="btn wide" id="done">تم</button>`);
   $('#done', m).onclick = () => m.remove();
 }
 
@@ -327,19 +327,19 @@ function itemsView(main) {
   const groups = [];
   shown.forEach((it) => { let g = groups.find((x) => x.c === it.category); if (!g) { g = { c: it.category, rows: [] }; groups.push(g); } g.rows.push(it); });
   main.innerHTML = `
-    <div class="searchbox"><input id="iq" placeholder="Ø¯ÙÙØ± Ø¹ÙÙ ØµÙÙ Ø£Ù ÙØ³Ù..." value="${esc(S.iq)}"></div>
+    <div class="searchbox"><input id="iq" placeholder="دوّر على صنف أو قسم..." value="${esc(S.iq)}"></div>
     <div class="row spread" style="margin-bottom:10px">
-      <div class="badge">${shown.length} ÙÙ ${S.items.length} ØµÙÙ</div>
-      <button class="btn sm" id="newitem">ï¼ ØµÙÙ Ø¬Ø¯ÙØ¯</button>
+      <div class="badge">${shown.length} من ${S.items.length} صنف</div>
+      <button class="btn sm" id="newitem">＋ صنف جديد</button>
     </div>
     ${groups.map((g) => `<div class="card"><h3>${esc(g.c)} <span class="badge">${g.rows.length}</span></h3>
       ${g.rows.map((it) => `<div class="lrow ${it.active ? '' : 'off'}" data-edit="${it.id}">
         ${it.img ? `<img src="${esc(it.img)}" style="width:42px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">` : ''}
-        <div class="nm"><b>${esc(it.name)}</b><span>${priceText(it)}${it.track_stock ? ' Â· ÙØ®Ø²ÙÙ ' + num(stockOf(it)) : ''} Â· ${vs(it).length} ÙÙØ§Ø³</span></div>
-        <button class="mini ${it.active ? 'on' : ''}" data-toggle="${it.id}">${it.active ? 'Ø¸Ø§ÙØ±' : 'ÙØ®ÙÙ'}</button>
-        <span class="mini">ØªØ¹Ø¯ÙÙ</span>
+        <div class="nm"><b>${esc(it.name)}</b><span>${priceText(it)}${it.track_stock ? ' · مخزون ' + num(stockOf(it)) : ''} · ${vs(it).length} مقاس</span></div>
+        <button class="mini ${it.active ? 'on' : ''}" data-toggle="${it.id}">${it.active ? 'ظاهر' : 'مخفي'}</button>
+        <span class="mini">تعديل</span>
       </div>`).join('')}
-    </div>`).join('') || `<div class="empty">${S.items.length ? 'ÙÙÙØ´ ÙØªØ§Ø¦Ø¬ ÙÙØ¨Ø­Ø«' : 'ÙØ³Ù ÙÙÙØ´ Ø£ØµÙØ§Ù. Ø§Ø¶ØºØ· Â«ï¼ ØµÙÙ Ø¬Ø¯ÙØ¯Â» ÙØ¶ÙÙ Ø§ÙØ§Ø³Ù ÙØ§ÙØµÙØ±Ø© ÙØ§ÙÙÙØ§Ø³Ø§Øª ÙØ§ÙØ£Ø³Ø¹Ø§Ø±.'}</div>`}`;
+    </div>`).join('') || `<div class="empty">${S.items.length ? 'مفيش نتائج للبحث' : 'لسه مفيش أصناف. اضغط «＋ صنف جديد» وضيف الاسم والصورة والمقاسات والأسعار.'}</div>`}`;
   const iq = $('#iq');
   iq.oninput = () => { S.iq = iq.value; const pos = iq.selectionStart; render(); const n = $('#iq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
   $('#newitem').onclick = () => itemForm(null);
@@ -365,43 +365,43 @@ async function shrinkImage(file, max = 900) {
 function itemForm(it) {
   const isNew = !it;
   const rows = it && vs(it).length ? vs(it) : [{ s: '', c: '', p: '', q: '' }];
-  const m = modal(`<h3><span>${isNew ? 'ØµÙÙ Ø¬Ø¯ÙØ¯' : 'ØªØ¹Ø¯ÙÙ ØµÙÙ'}</span><button class="x" data-close="1">â</button></h3>
-    <div class="f"><label>Ø§Ø³Ù Ø§ÙØµÙÙ</label><input id="iname" value="${it ? esc(it.name) : ''}" placeholder="ÙÙØ¯Ù Ø£Ø³ÙØ¯ Ø¨Ø·Ø¨Ø¹Ø© ØµØºÙØ±Ø©"></div>
-    <div class="f"><label>Ø§ÙÙØ³Ù</label><input id="icat" list="catlist" value="${it ? esc(it.category) : ''}" placeholder="ÙÙØ¯ÙØ²">
+  const m = modal(`<h3><span>${isNew ? 'صنف جديد' : 'تعديل صنف'}</span><button class="x" data-close="1">✕</button></h3>
+    <div class="f"><label>اسم الصنف</label><input id="iname" value="${it ? esc(it.name) : ''}" placeholder="هودي أسود بطبعة صغيرة"></div>
+    <div class="f"><label>القسم</label><input id="icat" list="catlist" value="${it ? esc(it.category) : ''}" placeholder="هوديز">
       <datalist id="catlist">${cats().map((c) => `<option value="${esc(c)}">`).join('')}</datalist></div>
-    <div class="f"><label>ØµÙØ±Ø© Ø§ÙØµÙÙ</label>
+    <div class="f"><label>صورة الصنف</label>
       <div class="row" style="gap:8px">
         ${it && it.img ? `<img id="iprev" src="${esc(it.img)}" style="width:56px;height:74px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">` : `<img id="iprev" style="display:none;width:56px;height:74px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`}
         <input type="file" id="ifile" accept="image/*" style="display:none">
-        <button class="btn ghost sm" id="ipick" type="button">ØµÙÙØ± Ø£Ù Ø§Ø®ØªØ§Ø± ØµÙØ±Ø©</button>
+        <button class="btn ghost sm" id="ipick" type="button">صوّر أو اختار صورة</button>
       </div>
-      <input id="iurl" placeholder="Ø£Ù Ø§ÙØµÙ ÙÙÙÙ ØµÙØ±Ø©" value="${it && it.img && !it.img.startsWith('img/') ? esc(it.img) : ''}" style="margin-top:8px;width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:11px 12px">
+      <input id="iurl" placeholder="أو الصق لينك صورة" value="${it && it.img && !it.img.startsWith('img/') ? esc(it.img) : ''}" style="margin-top:8px;width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:11px 12px">
     </div>
-    <div class="f"><label>Ø§ÙÙÙØ§Ø³Ø§Øª ÙØ§ÙØ£ÙÙØ§Ù ÙØ§ÙØ£Ø³Ø¹Ø§Ø± ÙØ§ÙÙÙÙØ©</label>
-      <div class="vrow" style="font-size:10px;color:var(--muted)"><span>Ø§ÙÙÙØ§Ø³</span><span>Ø§ÙÙÙÙ</span><span>Ø§ÙØ³Ø¹Ø±</span><span>Ø§ÙÙÙÙØ©</span><span></span></div>
+    <div class="f"><label>المقاسات والألوان والأسعار والكمية</label>
+      <div class="vrow" style="font-size:10px;color:var(--muted)"><span>المقاس</span><span>اللون</span><span>السعر</span><span>الكمية</span><span></span></div>
       <div id="vars">
         ${rows.map((r) => `<div class="vrow">
           <input type="text" placeholder="M" value="${esc(r.s || '')}">
-          <input type="text" placeholder="Ø£Ø³ÙØ¯" value="${esc(r.c || '')}">
+          <input type="text" placeholder="أسود" value="${esc(r.c || '')}">
           <input type="number" step="1" placeholder="450" value="${r.p == null || r.p === '' ? '' : Number(r.p)}">
           <input type="number" step="1" placeholder="3" value="${r.q == null || r.q === '' ? '' : Number(r.q)}">
-          <button data-del="1" type="button">â</button></div>`).join('')}
+          <button data-del="1" type="button">✕</button></div>`).join('')}
       </div>
-      <button class="mini" id="addvar" type="button">ï¼ ÙÙØ§Ø³/ÙÙÙ ØªØ§ÙÙ</button>
-      <p class="vhint">Ø³ÙØ¨ Ø§ÙØ³Ø¹Ø± ÙØ§Ø¶Ù ÙÙ ÙØ³Ù ÙØ´ ÙØªØ³Ø¬Ù â ÙÙØ¸ÙØ± ÙÙØ¹ÙÙÙ Â«Ø§Ø³Ø£Ù Ø¹ÙÙ Ø§ÙØ³Ø¹Ø±Â».</p>
+      <button class="mini" id="addvar" type="button">＋ مقاس/لون تاني</button>
+      <p class="vhint">سيب السعر فاضي لو لسه مش متسجل — هيظهر للعميل «اسأل على السعر».</p>
     </div>
     <div class="f2">
-      <div class="f"><label>ÙØ®Ø²ÙÙ Ø¥Ø¶Ø§ÙÙ (ÙÙ ÙÙ ØºÙØ± ÙÙØ§Ø³Ø§Øª)</label><input id="istock" type="number" step="1" value="${it ? Number(it.stock) || 0 : 0}"></div>
-      <div class="f"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="itrack" ${!it || it.track_stock ? 'checked' : ''}>ÙÙÙØµ ÙØ¹ Ø§ÙØ¨ÙØ¹</label></div>
+      <div class="f"><label>مخزون إضافي (لو من غير مقاسات)</label><input id="istock" type="number" step="1" value="${it ? Number(it.stock) || 0 : 0}"></div>
+      <div class="f"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="itrack" ${!it || it.track_stock ? 'checked' : ''}>ينقص مع البيع</label></div>
     </div>
-    <label class="chk"><input type="checkbox" id="iactive" ${!it || it.active ? 'checked' : ''}>Ø¸Ø§ÙØ± ÙÙ Ø§ÙÙØ§Ø´ÙØ± ÙÙÙÙÙ Ø§ÙØ¹ÙÙÙ</label>
-    <button class="btn wide" id="isave">Ø­ÙØ¸ Ø§ÙØµÙÙ</button>`);
+    <label class="chk"><input type="checkbox" id="iactive" ${!it || it.active ? 'checked' : ''}>ظاهر في الكاشير ولينك العميل</label>
+    <button class="btn wide" id="isave">حفظ الصنف</button>`);
   const vars = $('#vars', m);
   let imgVal = it ? it.img || '' : '';
   const addRow = () => {
     const d = document.createElement('div');
     d.className = 'vrow';
-    d.innerHTML = `<input type="text" placeholder="M"><input type="text" placeholder="Ø£Ø³ÙØ¯"><input type="number" step="1" placeholder="450"><input type="number" step="1" placeholder="3"><button data-del="1" type="button">â</button>`;
+    d.innerHTML = `<input type="text" placeholder="M"><input type="text" placeholder="أسود"><input type="number" step="1" placeholder="450"><input type="number" step="1" placeholder="3"><button data-del="1" type="button">✕</button>`;
     d.querySelector('[data-del]').onclick = () => d.remove();
     vars.appendChild(d);
   };
@@ -411,7 +411,7 @@ function itemForm(it) {
   $('#ifile', m).onchange = async (e) => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
-    const btn = $('#ipick', m); btn.disabled = true; btn.textContent = 'Ø¨ÙØ±ÙØ¹â¦';
+    const btn = $('#ipick', m); btn.disabled = true; btn.textContent = 'بيرفع…';
     try {
       const blob = await shrinkImage(f);
       const path = 'items/' + crypto.randomUUID() + '.jpg';
@@ -420,15 +420,15 @@ function itemForm(it) {
       const pub = sb.storage.from('photos').getPublicUrl(path);
       imgVal = pub.data.publicUrl;
       const pv = $('#iprev', m); pv.src = imgVal; pv.style.display = 'block';
-      toast('Ø§ØªØ±ÙØ¹Øª Ø§ÙØµÙØ±Ø©');
+      toast('اترفعت الصورة');
     } catch (err) { toast(errm(err)); }
-    btn.disabled = false; btn.textContent = 'ØµÙÙØ± Ø£Ù Ø§Ø®ØªØ§Ø± ØµÙØ±Ø©';
+    btn.disabled = false; btn.textContent = 'صوّر أو اختار صورة';
   };
   $('#iurl', m).oninput = (e) => { if (e.target.value.trim()) { imgVal = e.target.value.trim(); const pv = $('#iprev', m); pv.src = imgVal; pv.style.display = 'block'; } };
   $('#isave', m).onclick = async () => {
     const name = $('#iname', m).value.trim();
     const category = $('#icat', m).value.trim();
-    if (!name || !category) return toast('Ø§ÙØ§Ø³Ù ÙØ§ÙÙØ³Ù ÙØ·ÙÙØ¨ÙÙ');
+    if (!name || !category) return toast('الاسم والقسم مطلوبين');
     const variants = [];
     $$('.vrow', vars).forEach((r) => {
       if (r.querySelector('span')) return;
@@ -453,7 +453,7 @@ function itemForm(it) {
     const q = isNew ? sb.from('items').insert(row) : sb.from('items').update(row).eq('id', it.id);
     const { error } = await q;
     if (error) return toast(errm(error));
-    m.remove(); await loadAll(); render(); toast('ØªÙ Ø§ÙØ­ÙØ¸');
+    m.remove(); await loadAll(); render(); toast('تم الحفظ');
   };
 }
 
@@ -462,22 +462,22 @@ function reportView(main) {
   const t = S.today || { sales: [], top: [], total: 0, count: 0, qty: 0 };
   const avg = t.count ? t.total / t.count : 0;
   main.innerHTML = `
-    <div class="card"><h3>Ø§ÙÙÙØ§Ø±Ø¯Ù</h3>
+    <div class="card"><h3>النهارده</h3>
       <div class="stats">
-        <div class="stat"><b>${money(t.total)}</b><span>Ø¥Ø¬ÙØ§ÙÙ Ø§ÙÙØ¨ÙØ¹Ø§Øª</span></div>
-        <div class="stat"><b>${num(t.count)}</b><span>Ø¹Ø¯Ø¯ Ø§ÙÙÙØ§ØªÙØ±</span></div>
-        <div class="stat"><b>${num(t.qty)}</b><span>Ø¹Ø¯Ø¯ Ø§ÙÙØ·Ø¹</span></div>
-        <div class="stat"><b>${money(avg)}</b><span>ÙØªÙØ³Ø· Ø§ÙÙØ§ØªÙØ±Ø©</span></div>
+        <div class="stat"><b>${money(t.total)}</b><span>إجمالي المبيعات</span></div>
+        <div class="stat"><b>${num(t.count)}</b><span>عدد الفواتير</span></div>
+        <div class="stat"><b>${num(t.qty)}</b><span>عدد القطع</span></div>
+        <div class="stat"><b>${money(avg)}</b><span>متوسط الفاتورة</span></div>
       </div>
-      <div class="f2"><button class="btn ghost sm" id="refresh">ØªØ­Ø¯ÙØ«</button><button class="btn ghost sm" id="mview">ØªÙØ±ÙØ± Ø§ÙØ´ÙØ±</button></div>
+      <div class="f2"><button class="btn ghost sm" id="refresh">تحديث</button><button class="btn ghost sm" id="mview">تقرير الشهر</button></div>
     </div>
-    <div class="card"><h3>Ø§ÙØ£ÙØ«Ø± ÙØ¨ÙØ¹Ø§Ù</h3>
-      ${t.top.length ? t.top.slice(0, 10).map((x) => `<div class="lrow"><div class="nm"><b>${esc(x.name)}</b><span>${num(x.qty)} ÙØ·Ø¹Ø©</span></div><b class="pr">${money(x.total)}</b></div>`).join('') : '<p class="muted">ÙØ³Ù ÙÙÙØ´ ÙØ¨ÙØ¹Ø§Øª</p>'}
+    <div class="card"><h3>الأكثر مبيعاً</h3>
+      ${t.top.length ? t.top.slice(0, 10).map((x) => `<div class="lrow"><div class="nm"><b>${esc(x.name)}</b><span>${num(x.qty)} قطعة</span></div><b class="pr">${money(x.total)}</b></div>`).join('') : '<p class="muted">لسه مفيش مبيعات</p>'}
     </div>
-    <div class="card"><h3>Ø¢Ø®Ø± Ø§ÙÙÙØ§ØªÙØ±</h3>
-      ${t.sales.length ? t.sales.slice(0, 15).map((s) => `<div class="lrow"><div class="nm"><b>${money(s.total)}</b><span>${new Date(s.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}${s.note ? ' Â· ' + esc(s.note) : ''}</span></div><span class="badge">${num(s.item_count)} ÙØ·Ø¹Ø©</span></div>`).join('') : '<p class="muted">ÙØ³Ù ÙÙÙØ´ ÙÙØ§ØªÙØ±</p>'}
+    <div class="card"><h3>آخر الفواتير</h3>
+      ${t.sales.length ? t.sales.slice(0, 15).map((s) => `<div class="lrow"><div class="nm"><b>${money(s.total)}</b><span>${new Date(s.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}${s.note ? ' · ' + esc(s.note) : ''}</span></div><span class="badge">${num(s.item_count)} قطعة</span></div>`).join('') : '<p class="muted">لسه مفيش فواتير</p>'}
     </div>`;
-  $('#refresh').onclick = async () => { await loadAll(); render(); toast('ØªÙ Ø§ÙØªØ­Ø¯ÙØ«'); };
+  $('#refresh').onclick = async () => { await loadAll(); render(); toast('تم التحديث'); };
   $('#mview').onclick = monthModal;
 }
 
@@ -494,28 +494,28 @@ async function monthModal() {
   });
   const list = Object.values(days).sort((a, b) => (a.d < b.d ? 1 : -1));
   const total = rows.reduce((a, s) => a + (Number(s.total) || 0), 0);
-  const m = modal(`<h3><span>ØªÙØ±ÙØ± ${now.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' })}</span><button class="x" data-close="1">â</button></h3>
-    <div class="stats"><div class="stat"><b>${money(total)}</b><span>Ø¥Ø¬ÙØ§ÙÙ Ø§ÙØ´ÙØ±</span></div>
-      <div class="stat"><b>${num(rows.length)}</b><span>Ø¹Ø¯Ø¯ Ø§ÙÙÙØ§ØªÙØ±</span></div></div>
-    ${list.length ? list.map((x) => `<div class="lrow"><div class="nm"><b>${x.d}</b><span>${num(x.n)} ÙØ§ØªÙØ±Ø©</span></div><b class="pr">${money(x.total)}</b></div>`).join('') : '<p class="muted">ÙÙÙØ´ ÙØ¨ÙØ¹Ø§Øª Ø§ÙØ´ÙØ± Ø¯Ù</p>'}`);
+  const m = modal(`<h3><span>تقرير ${now.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' })}</span><button class="x" data-close="1">✕</button></h3>
+    <div class="stats"><div class="stat"><b>${money(total)}</b><span>إجمالي الشهر</span></div>
+      <div class="stat"><b>${num(rows.length)}</b><span>عدد الفواتير</span></div></div>
+    ${list.length ? list.map((x) => `<div class="lrow"><div class="nm"><b>${x.d}</b><span>${num(x.n)} فاتورة</span></div><b class="pr">${money(x.total)}</b></div>`).join('') : '<p class="muted">مفيش مبيعات الشهر ده</p>'}`);
   return m;
 }
 
 /* ---------- staff ---------- */
-const ROLE_AR = { admin: 'ÙØ¯ÙØ±', cashier: 'ÙØ§Ø´ÙØ±' };
+const ROLE_AR = { admin: 'مدير', cashier: 'كاشير' };
 
 async function staffView(main) {
   if (!isAdmin()) { S.page = 'home'; return render(); }
-  if (!S.staff) { main.innerHTML = '<div class="empty">Ø¨ÙØªØ­ÙÙÙâ¦</div>'; await loadStaff(); return render(); }
+  if (!S.staff) { main.innerHTML = '<div class="empty">بيتحمّل…</div>'; await loadStaff(); return render(); }
   main.innerHTML = `
-    <div class="row spread" style="margin-bottom:10px"><div class="badge">${S.staff.length} ÙÙØ¸Ù</div>
-      <button class="btn sm" id="newstaff">ï¼ ÙÙØ¸Ù Ø¬Ø¯ÙØ¯</button></div>
+    <div class="row spread" style="margin-bottom:10px"><div class="badge">${S.staff.length} موظف</div>
+      <button class="btn sm" id="newstaff">＋ موظف جديد</button></div>
     ${S.staff.map((p) => `<div class="card"><div class="row spread">
-        <div class="nm"><b>${esc(p.full_name || p.username)}</b><span class="muted" style="font-size:11.5px">${esc(p.username)} Â· ${ROLE_AR[p.role] || p.role}</span></div>
-        <span class="badge">${p.active ? 'Ø´ØºØ§Ù' : 'ÙÙÙÙÙ'}</span></div>
+        <div class="nm"><b>${esc(p.full_name || p.username)}</b><span class="muted" style="font-size:11.5px">${esc(p.username)} · ${ROLE_AR[p.role] || p.role}</span></div>
+        <span class="badge">${p.active ? 'شغال' : 'موقوف'}</span></div>
       <div class="row" style="margin-top:9px;gap:8px">
-        <button class="mini" data-role="${p.id}">ØªØºÙÙØ± Ø§ÙØµÙØ§Ø­ÙØ©</button>
-        <button class="mini" data-act="${p.id}">${p.active ? 'Ø¥ÙÙØ§Ù' : 'ØªØ´ØºÙÙ'}</button>
+        <button class="mini" data-role="${p.id}">تغيير الصلاحية</button>
+        <button class="mini" data-act="${p.id}">${p.active ? 'إيقاف' : 'تشغيل'}</button>
       </div></div>`).join('')}`;
   $('#newstaff').onclick = staffForm;
   $$('[data-act]').forEach((b) => b.onclick = async () => {
@@ -529,7 +529,7 @@ async function staffView(main) {
     const next = p.role === 'admin' ? 'cashier' : 'admin';
     const { error } = await sb.from('profiles').update({ role: next }).eq('id', p.id);
     if (error) return toast(errm(error));
-    await loadStaff(); render(); toast('Ø§ØªØºÙØ±Øª ÙÙ ' + ROLE_AR[next]);
+    await loadStaff(); render(); toast('اتغيرت لـ ' + ROLE_AR[next]);
   });
 }
 
@@ -539,22 +539,22 @@ async function loadStaff() {
 }
 
 function staffForm() {
-  const m = modal(`<h3><span>ÙÙØ¸Ù Ø¬Ø¯ÙØ¯</span><button class="x" data-close="1">â</button></h3>
-    <div class="f"><label>Ø§ÙØ§Ø³Ù</label><input id="sn" placeholder="ÙØ­ÙØ¯ Ø£Ø­ÙØ¯"></div>
-    <div class="f"><label>Ø§Ø³Ù Ø§ÙÙØ³ØªØ®Ø¯Ù (Ø§ÙØ¬ÙÙØ²Ù)</label><input id="su" dir="ltr" placeholder="mohamed"></div>
-    <div class="f"><label>ÙÙÙØ© Ø§ÙÙØ±ÙØ±</label><input id="sp" dir="ltr" placeholder="6 Ø­Ø±ÙÙ Ø¹ÙÙ Ø§ÙØ£ÙÙ"></div>
-    <div class="f"><label>Ø§ÙØµÙØ§Ø­ÙØ©</label><select id="sr"><option value="cashier">ÙØ§Ø´ÙØ±</option><option value="admin">ÙØ¯ÙØ±</option></select></div>
-    <button class="btn wide" id="ssave">Ø¥Ø¶Ø§ÙØ© Ø§ÙÙÙØ¸Ù</button>`);
+  const m = modal(`<h3><span>موظف جديد</span><button class="x" data-close="1">✕</button></h3>
+    <div class="f"><label>الاسم</label><input id="sn" placeholder="محمد أحمد"></div>
+    <div class="f"><label>اسم المستخدم (انجليزي)</label><input id="su" dir="ltr" placeholder="mohamed"></div>
+    <div class="f"><label>كلمة المرور</label><input id="sp" dir="ltr" placeholder="6 حروف على الأقل"></div>
+    <div class="f"><label>الصلاحية</label><select id="sr"><option value="cashier">كاشير</option><option value="admin">مدير</option></select></div>
+    <button class="btn wide" id="ssave">إضافة الموظف</button>`);
   $('#ssave', m).onclick = async () => {
     const name = $('#sn', m).value.trim();
     const user = $('#su', m).value.trim().toLowerCase();
     const pass = $('#sp', m).value;
     const role = $('#sr', m).value;
-    if (!name || !user || pass.length < 6) return toast('ÙÙÙÙ Ø§ÙØ¨ÙØ§ÙØ§Øª (ÙÙÙØ© Ø§ÙÙØ±ÙØ± 6 Ø­Ø±ÙÙ Ø¹ÙÙ Ø§ÙØ£ÙÙ)');
-    const btn = $('#ssave', m); btn.disabled = true; btn.textContent = 'Ø¨ÙØ¶ÙÙâ¦';
+    if (!name || !user || pass.length < 6) return toast('كمّل البيانات (كلمة المرور 6 حروف على الأقل)');
+    const btn = $('#ssave', m); btn.disabled = true; btn.textContent = 'بيضيف…';
     const { error } = await sb.rpc('create_staff', { p_username: user, p_password: pass, p_full_name: name, p_role: role });
-    if (error) { toast(errm(error)); btn.disabled = false; btn.textContent = 'Ø¥Ø¶Ø§ÙØ© Ø§ÙÙÙØ¸Ù'; return; }
-    m.remove(); await loadStaff(); render(); toast('ØªÙØª Ø§ÙØ¥Ø¶Ø§ÙØ©');
+    if (error) { toast(errm(error)); btn.disabled = false; btn.textContent = 'إضافة الموظف'; return; }
+    m.remove(); await loadStaff(); render(); toast('تمت الإضافة');
   };
 }
 
@@ -564,31 +564,31 @@ function settingsView(main) {
   const s = S.shop || {};
   const link = location.origin + location.pathname + '?shop=1';
   main.innerHTML = `
-    <div class="card"><h3>Ø¨ÙØ§ÙØ§Øª Ø§ÙÙØ­Ù</h3>
-      <div class="f"><label>Ø§Ø³Ù Ø§ÙÙØ­Ù</label><input id="sname" value="${esc(s.name || 'SHAHIN Store')}"></div>
-      <div class="f"><label>ÙØ§ØªØ³Ø§Ø¨ Ø§ÙØ·ÙØ¨Ø§Øª (Ø¨ØµÙØºØ© Ø¯ÙÙÙØ©)</label><input id="swa" dir="ltr" value="${esc(s.whatsapp || '+201151012426')}"></div>
-      <div class="f"><label>Ø±ÙÙ ÙÙØ§ÙÙØ§Øª Ø¨Ø³</label><input id="sph" dir="ltr" value="${esc(s.phone || '+201121330067')}"></div>
-      <div class="f"><label>Ø§ÙØ¹ÙÙØ§Ù</label><input id="saddr" value="${esc(s.address || '')}"></div>
-      <div class="f"><label>ÙÙØ§Ø¹ÙØ¯ Ø§ÙØ¹ÙÙ (ØªØ¸ÙØ± ÙÙØ¹ÙÙÙ)</label><input id="shours" value="${esc(s.hours || '')}" placeholder="ÙÙÙÙØ§Ù ÙÙ Ù¡Ù¢ Ø¸ÙØ±Ø§Ù ÙÙ Ù¡Ù¢ Ø¨Ø§ÙÙÙÙ"></div>
-      <button class="btn wide" id="ssave">Ø­ÙØ¸ Ø§ÙØ¥Ø¹Ø¯Ø§Ø¯Ø§Øª</button>
+    <div class="card"><h3>بيانات المحل</h3>
+      <div class="f"><label>اسم المحل</label><input id="sname" value="${esc(s.name || 'SHAHIN Store')}"></div>
+      <div class="f"><label>واتساب الطلبات (بصيغة دولية)</label><input id="swa" dir="ltr" value="${esc(s.whatsapp || '+201151012426')}"></div>
+      <div class="f"><label>رقم مكالمات بس</label><input id="sph" dir="ltr" value="${esc(s.phone || '+201121330067')}"></div>
+      <div class="f"><label>العنوان</label><input id="saddr" value="${esc(s.address || '')}"></div>
+      <div class="f"><label>مواعيد العمل (تظهر للعميل)</label><input id="shours" value="${esc(s.hours || '')}" placeholder="يومياً من ١٢ ظهراً لـ ١٢ بالليل"></div>
+      <button class="btn wide" id="ssave">حفظ الإعدادات</button>
     </div>
-    <div class="card"><h3>ÙÙÙÙ Ø§ÙØ¹ÙÙÙ</h3>
-      <p class="muted" style="font-size:11.5px;margin:0 0 8px">Ø¯Ù Ø§ÙÙÙÙÙ Ø§ÙÙÙ ØªØ¨Ø¹ØªÙ ÙÙØ¹ÙÙØ§Ø¡ â ÙÙÙ Ø§ÙÙØªØ§ÙÙØ¬ Ø¨Ø§ÙØµÙØ± ÙØ§ÙØ·ÙØ¨ Ø¹ÙÙ ÙØ§ØªØ³Ø§Ø¨.</p>
+    <div class="card"><h3>لينك العميل</h3>
+      <p class="muted" style="font-size:11.5px;margin:0 0 8px">ده اللينك اللي تبعته للعملاء — فيه الكتالوج بالصور والطلب على واتساب.</p>
       <input id="plink" dir="ltr" value="${esc(link)}" readonly style="width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:11px 12px">
       <div class="f2" style="margin-top:8px">
-        <button class="btn ghost sm" id="copy">ÙØ³Ø® Ø§ÙÙÙÙÙ</button>
-        <a class="btn sm" id="open" href="?shop=1" target="_blank" style="text-decoration:none">ÙØªØ­ Ø§ÙÙÙÙÙ</a>
+        <button class="btn ghost sm" id="copy">نسخ اللينك</button>
+        <a class="btn sm" id="open" href="?shop=1" target="_blank" style="text-decoration:none">فتح اللينك</a>
       </div>
     </div>
-    <div class="card"><h3>ÙÙØ¯ÙÙÙØ§Øª Ø§ÙÙØ­Ù</h3>
-      <p class="muted" style="font-size:11.5px;margin:0 0 8px">Ø£ÙÙ ÙÙØ¯ÙÙ ÙÙ Ø®ÙÙÙØ© Ø§ÙÙÙØ±ÙØ ÙØ§ÙØ¨Ø§ÙÙ ÙÙ ÙØ³Ù Â«Ø´ÙÙ Ø§ÙÙØ­ÙÂ».</p>
-      <div class="f"><label>ÙÙÙÙØ§Øª Ø§ÙÙÙØ¯ÙÙÙØ§Øª (ÙÙÙÙ ÙÙ ÙÙ Ø³Ø·Ø±)</label>
+    <div class="card"><h3>فيديوهات المحل</h3>
+      <p class="muted" style="font-size:11.5px;margin:0 0 8px">أول فيديو هو خلفية الهيرو، والباقي في قسم «شوف المحل».</p>
+      <div class="f"><label>لينكات الفيديوهات (لينك في كل سطر)</label>
         <textarea id="svids" rows="6" style="width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:11px 12px">${esc((s.videos || []).join('\n'))}</textarea></div>
-      <button class="btn ghost wide" id="vidsave">Ø­ÙØ¸ Ø§ÙÙÙØ¯ÙÙÙØ§Øª</button>
+      <button class="btn ghost wide" id="vidsave">حفظ الفيديوهات</button>
     </div>
-    <div class="card"><h3>Ø­Ø³Ø§Ø¨Ù</h3>
-      <div class="f"><label>Ø§ÙØ§Ø³Ù</label><input id="myname" value="${esc(S.me.full_name || '')}"></div>
-      <button class="btn ghost wide" id="mysave">Ø­ÙØ¸ Ø§ÙØ§Ø³Ù</button>
+    <div class="card"><h3>حسابي</h3>
+      <div class="f"><label>الاسم</label><input id="myname" value="${esc(S.me.full_name || '')}"></div>
+      <button class="btn ghost wide" id="mysave">حفظ الاسم</button>
     </div>`;
   $('#ssave').onclick = async () => {
     const val = {
@@ -597,29 +597,29 @@ function settingsView(main) {
     };
     const { error } = await sb.from('settings').upsert({ key: 'shop', value: val, updated_at: new Date().toISOString() });
     if (error) return toast(errm(error));
-    S.shop = val; toast('ØªÙ Ø§ÙØ­ÙØ¸');
+    S.shop = val; toast('تم الحفظ');
   };
   $('#vidsave').onclick = async () => {
     const videos = $('#svids').value.split('\n').map((x) => x.trim()).filter(Boolean);
     const val = Object.assign({}, S.shop, { videos });
     const { error } = await sb.from('settings').upsert({ key: 'shop', value: val, updated_at: new Date().toISOString() });
     if (error) return toast(errm(error));
-    S.shop = val; toast('ØªÙ Ø­ÙØ¸ Ø§ÙÙÙØ¯ÙÙÙØ§Øª');
+    S.shop = val; toast('تم حفظ الفيديوهات');
   };
   $('#copy').onclick = async () => {
-    try { await navigator.clipboard.writeText(link); toast('Ø§ØªÙØ³Ø®'); } catch (e) { toast('Ø§ÙØ³Ø®Ù ÙÙ Ø§ÙØ®Ø§ÙØ©'); }
+    try { await navigator.clipboard.writeText(link); toast('اتنسخ'); } catch (e) { toast('انسخه من الخانة'); }
   };
   $('#mysave').onclick = async () => {
     const full_name = $('#myname').value.trim();
     const { error } = await sb.from('profiles').update({ full_name }).eq('id', S.me.id);
     if (error) return toast(errm(error));
-    S.me.full_name = full_name; render(); toast('ØªÙ');
+    S.me.full_name = full_name; render(); toast('تم');
   };
 }
 
 /* ---------- orders (staff) ---------- */
-const ST_AR = { new: 'Ø¬Ø¯ÙØ¯', ready: 'Ø¬Ø§ÙØ²', done: 'ØªÙ Ø§ÙØªØ³ÙÙÙ', cancelled: 'ÙÙØºÙ' };
-const MODE_AR = { pickup: 'Ø§Ø³ØªÙØ§Ù ÙÙ Ø§ÙÙØ­Ù', delivery: 'ØªÙØµÙÙ' };
+const ST_AR = { new: 'جديد', ready: 'جاهز', done: 'تم التسليم', cancelled: 'ملغي' };
+const MODE_AR = { pickup: 'استلام من المحل', delivery: 'توصيل' };
 
 async function loadOrders() {
   const start = new Date(); start.setHours(0, 0, 0, 0);
@@ -632,25 +632,25 @@ async function loadOrders() {
 }
 
 async function ordersView(main) {
-  if (!S.orders) { main.innerHTML = '<div class="empty">Ø¨ÙØªØ­ÙÙÙâ¦</div>'; await loadOrders(); return render(); }
+  if (!S.orders) { main.innerHTML = '<div class="empty">بيتحمّل…</div>'; await loadOrders(); return render(); }
   const lines = S.orderLines || [];
   main.innerHTML = `
-    <div class="row spread" style="margin-bottom:10px"><div class="badge">${S.orders.length} Ø·ÙØ¨ Ø§ÙÙÙØ§Ø±Ø¯Ù</div>
-      <button class="btn ghost sm" id="orefresh">ØªØ­Ø¯ÙØ«</button></div>
+    <div class="row spread" style="margin-bottom:10px"><div class="badge">${S.orders.length} طلب النهارده</div>
+      <button class="btn ghost sm" id="orefresh">تحديث</button></div>
     ${S.orders.length ? S.orders.map((o) => {
       const ls = lines.filter((x) => x.order_id === o.id);
       return `<div class="card">
-        <div class="row spread"><b>Ø·ÙØ¨ ${esc(o.code || '')}</b><span class="badge">${ST_AR[o.status] || o.status}</span></div>
-        <p class="muted" style="font-size:11.5px;margin:4px 0 8px">${esc(o.customer_name)} Â· <span dir="ltr">${esc(o.phone)}</span> Â· ${MODE_AR[o.mode] || o.mode}${o.address ? ' Â· ' + esc(o.address) : ''}</p>
-        ${ls.map((l) => `<div class="lrow"><div class="nm"><b>${esc(l.name)}</b><span>${esc(l.label || '')}${l.label ? ' Â· ' : ''}${num(l.qty)} Ã ${l.price == null ? 'Ø§Ø³Ø£Ù Ø¹ÙÙ Ø§ÙØ³Ø¹Ø±' : money(l.price)}</span></div></div>`).join('')}
-        ${o.note ? `<p class="muted" style="font-size:11.5px;margin:6px 0 0">ÙÙØ§Ø­Ø¸Ø©: ${esc(o.note)}</p>` : ''}
+        <div class="row spread"><b>طلب ${esc(o.code || '')}</b><span class="badge">${ST_AR[o.status] || o.status}</span></div>
+        <p class="muted" style="font-size:11.5px;margin:4px 0 8px">${esc(o.customer_name)} · <span dir="ltr">${esc(o.phone)}</span> · ${MODE_AR[o.mode] || o.mode}${o.address ? ' · ' + esc(o.address) : ''}</p>
+        ${ls.map((l) => `<div class="lrow"><div class="nm"><b>${esc(l.name)}</b><span>${esc(l.label || '')}${l.label ? ' · ' : ''}${num(l.qty)} × ${l.price == null ? 'اسأل على السعر' : money(l.price)}</span></div></div>`).join('')}
+        ${o.note ? `<p class="muted" style="font-size:11.5px;margin:6px 0 0">ملاحظة: ${esc(o.note)}</p>` : ''}
         <div class="row" style="gap:7px;margin-top:10px;flex-wrap:wrap">
           ${Object.keys(ST_AR).map((k) => `<button class="mini ${o.status === k ? 'on' : ''}" data-st="${o.id}|${k}">${ST_AR[k]}</button>`).join('')}
-          <a class="mini" href="https://wa.me/${esc(String(o.phone).replace(/[^0-9]/g, ''))}" target="_blank" style="text-decoration:none">ÙØ§ØªØ³Ø§Ø¨ Ø§ÙØ¹ÙÙÙ</a>
+          <a class="mini" href="https://wa.me/${esc(String(o.phone).replace(/[^0-9]/g, ''))}" target="_blank" style="text-decoration:none">واتساب العميل</a>
         </div>
       </div>`;
-    }).join('') : '<div class="empty">ÙÙÙØ´ Ø·ÙØ¨Ø§Øª Ø§ÙÙÙØ§Ø±Ø¯Ù. ÙÙØ§ Ø¹ÙÙÙ ÙØ·ÙØ¨ ÙÙ ÙÙÙÙ Ø§ÙÙØªØ¬Ø± ÙÙØ¸ÙØ± ÙÙØ§.</div>'}`;
-  $('#orefresh').onclick = async () => { await loadOrders(); render(); toast('ØªÙ Ø§ÙØªØ­Ø¯ÙØ«'); };
+    }).join('') : '<div class="empty">مفيش طلبات النهارده. لما عميل يطلب من لينك المتجر هيظهر هنا.</div>'}`;
+  $('#orefresh').onclick = async () => { await loadOrders(); render(); toast('تم التحديث'); };
   $$('[data-st]').forEach((b) => b.onclick = async () => {
     const [id, st] = b.dataset.st.split('|');
     const { error } = await sb.from('orders').update({ status: st, updated_at: new Date().toISOString() }).eq('id', id);
@@ -662,7 +662,7 @@ async function ordersView(main) {
 /* ================= public shop ================= */
 const PUB = { menu: [], st: {}, cart: [], cat: null, done: null, mode: 'pickup' };
 
-function pubMoney(n) { return n == null || n === '' || isNaN(Number(n)) ? 'Ø§Ø³Ø£Ù Ø¹ÙÙ Ø§ÙØ³Ø¹Ø±' : num(n) + ' Ø¬.Ù'; }
+function pubMoney(n) { return n == null || n === '' || isNaN(Number(n)) ? 'اسأل على السعر' : num(n) + ' ج.م'; }
 function pubPriceOf(it) {
   const ps = vs(it).map(vp).filter((x) => x != null);
   if (!ps.length) return null;
@@ -673,15 +673,15 @@ function pubWa() {
   return wa;
 }
 function orderText() {
-  const lines = PUB.cart.map((l, i) => `${i + 1}. ${l.name}${l.label ? ' â ' + l.label : ''} â Ø§ÙÙÙÙØ© ${l.qty}${l.price != null ? ' â ' + num(l.price * l.qty) + ' Ø¬.Ù' : ''}`);
+  const lines = PUB.cart.map((l, i) => `${i + 1}. ${l.name}${l.label ? ' — ' + l.label : ''} — الكمية ${l.qty}${l.price != null ? ' — ' + num(l.price * l.qty) + ' ج.م' : ''}`);
   const total = PUB.cart.reduce((a, l) => a + (l.price != null ? l.price * l.qty : 0), 0);
-  return 'Ø·ÙØ¨ ÙÙ SHAHIN Store\n' + lines.join('\n') + (total ? '\nØ§ÙØ¥Ø¬ÙØ§ÙÙ: ' + num(total) + ' Ø¬.Ù' : '') + '\n\nÙØ­ØªØ§Ø¬ ØªØ£ÙÙØ¯ Ø§ÙÙÙØ§Ø³Ø§Øª ÙØ§ÙØ£Ø³Ø¹Ø§Ø±.';
+  return 'طلب من SHAHIN Store\n' + lines.join('\n') + (total ? '\nالإجمالي: ' + num(total) + ' ج.م' : '') + '\n\nمحتاج تأكيد المقاسات والأسعار.';
 }
 function waLink(text) { return 'https://wa.me/' + pubWa() + '?text=' + encodeURIComponent(text); }
 
 async function pubBoot() {
   document.body.classList.add('public');
-  $('#app').innerHTML = '<div class="boot"><div class="mark">S</div><div class="nm">SHAHIN</div><div class="ld">Ø¨ÙØªØ­ÙÙÙâ¦</div></div>';
+  $('#app').innerHTML = '<div class="boot"><div class="mark">S</div><div class="nm">SHAHIN</div><div class="ld">بيتحمّل…</div></div>';
   const [m, s] = await Promise.all([sb.rpc('public_menu'), sb.rpc('public_settings')]);
   PUB.menu = Array.isArray(m.data) ? m.data : [];
   PUB.st = (s.data && typeof s.data === 'object') ? s.data : {};
@@ -701,52 +701,52 @@ function pubRender() {
     <div class="pubhead">
       <div class="mark">S</div>
       <div class="tt"><b>SHAHIN</b><span>STORE</span></div>
-      <a class="wa" href="${waLink('Ø£ÙÙØ§ÙØ Ø¹Ø§ÙØ² Ø£Ø³ØªÙØ³Ø± Ø¹Ù ÙØ·Ø¹ ÙÙ SHAHIN Store')}" target="_blank">ÙØ§ØªØ³Ø§Ø¨</a>
+      <a class="wa" href="${waLink('أهلاً، عايز أستفسر عن قطع من SHAHIN Store')}" target="_blank">واتساب</a>
     </div>
-    ${PUB.st.hours ? `<div class="pubhours">ÙÙØ§Ø¹ÙØ¯ Ø§ÙØ¹ÙÙ: ${esc(PUB.st.hours)}</div>` : ''}
+    ${PUB.st.hours ? `<div class="pubhours">مواعيد العمل: ${esc(PUB.st.hours)}</div>` : ''}
     <div class="pubhero">
       ${hero ? `<video src="${esc(hero)}" autoplay muted loop playsinline></video>` : ''}
       <div class="in">
         <div class="s">S</div>
         <h1>SHAHIN</h1><span class="st">STORE</span>
-        <div class="sl">âStyle Starts Here.â<small>We Don't follow Fashion â we create it</small></div>
+        <div class="sl">“Style Starts Here.”<small>We Don't follow Fashion — we create it</small></div>
         <div class="cta">
-          <a class="btn" href="#catalog" style="text-decoration:none;text-align:center">Ø´ÙÙ Ø§ÙÙÙÙÙØ´Ù</a>
-          <a class="btn ghost" href="${waLink('Ø£ÙÙØ§ÙØ Ø¹Ø§ÙØ² Ø£Ø·ÙØ¨ ÙÙ SHAHIN Store')}" target="_blank" style="text-decoration:none;text-align:center">Ø§Ø·ÙØ¨ Ø¹ÙÙ ÙØ§ØªØ³Ø§Ø¨</a>
+          <a class="btn" href="#catalog" style="text-decoration:none;text-align:center">شوف الكولكشن</a>
+          <a class="btn ghost" href="${waLink('أهلاً، عايز أطلب من SHAHIN Store')}" target="_blank" style="text-decoration:none;text-align:center">اطلب على واتساب</a>
         </div>
       </div>
     </div>
 
     <div class="pubsec" id="catalog">
-      <h2>Ø§ÙÙÙÙÙØ´Ù</h2>
-      <p class="sub">ÙØ·Ø¹ ÙÙ Ø§ÙÙØ­Ù â Ø§ÙØµÙØ± Ø­ÙÙÙÙØ© ÙÙ Ø§ÙØ±ÙÙÙ</p>
+      <h2>الكولكشن</h2>
+      <p class="sub">قطع من المحل — الصور حقيقية من الرفوف</p>
       <div class="cats" style="padding-top:0">
-        <button class="cat ${!PUB.cat ? 'on' : ''}" data-pcat="">Ø§ÙÙÙ</button>
+        <button class="cat ${!PUB.cat ? 'on' : ''}" data-pcat="">الكل</button>
         ${cats.map((c) => `<button class="cat ${PUB.cat === c ? 'on' : ''}" data-pcat="${esc(c)}">${esc(c)}</button>`).join('')}
       </div>
-      ${PUB.done ? `<div class="card"><h3>ØªÙ Ø§Ø³ØªÙØ§Ù Ø·ÙØ¨Ù â</h3>
-          <p style="font-size:12.5px;margin:0 0 8px">Ø±ÙÙ Ø§ÙØ·ÙØ¨ <b>${esc(PUB.done.code)}</b> â ÙÙÙÙÙÙ Ø¹ÙÙ <span dir="ltr">${esc(PUB.done.phone)}</span> ÙØªØ£ÙÙØ¯ Ø§ÙÙÙØ§Ø³Ø§Øª ÙØ§ÙØ³Ø¹Ø±.</p>
-          <a class="btn wide" href="${PUB.done.wa}" target="_blank" style="text-decoration:none;display:block;text-align:center">Ø§Ø¨Ø¹Øª Ø§ÙØ·ÙØ¨ Ø¹ÙÙ ÙØ§ØªØ³Ø§Ø¨ ÙÙØ§Ù</a>
-          <button class="btn ghost wide" id="pubagain" style="margin-top:8px">Ø§Ø·ÙØ¨ ØªØ§ÙÙ</button></div>` : ''}
+      ${PUB.done ? `<div class="card"><h3>تم استلام طلبك ✓</h3>
+          <p style="font-size:12.5px;margin:0 0 8px">رقم الطلب <b>${esc(PUB.done.code)}</b> — هنكلمك على <span dir="ltr">${esc(PUB.done.phone)}</span> لتأكيد المقاسات والسعر.</p>
+          <a class="btn wide" href="${PUB.done.wa}" target="_blank" style="text-decoration:none;display:block;text-align:center">ابعت الطلب على واتساب كمان</a>
+          <button class="btn ghost wide" id="pubagain" style="margin-top:8px">اطلب تاني</button></div>` : ''}
       ${list.length ? `<div class="grid">${list.map((it) => {
         const p = pubPriceOf(it);
         return `<button class="it" data-padd="${it.id}">
           ${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">` : `<div style="aspect-ratio:3/4;background:var(--card2)"></div>`}
-          <div class="body"><b>${esc(it.name)}</b><div class="pr">${p == null ? 'Ø§Ø³Ø£Ù Ø¹ÙÙ Ø§ÙØ³Ø¹Ø±' : 'ÙÙ ' + num(p) + ' Ø¬.Ù'}</div></div></button>`;
-      }).join('')}</div>` : `<div class="empty">Ø§ÙÙØªØ§ÙÙØ¬ ÙØ³Ù ÙØ§Ø¶Ù â ØµØ§Ø­Ø¨ Ø§ÙÙØ­Ù Ø¨ÙØ¶ÙÙ Ø§ÙÙØ·Ø¹.</div>`}
+          <div class="body"><b>${esc(it.name)}</b><div class="pr">${p == null ? 'اسأل على السعر' : 'من ' + num(p) + ' ج.م'}</div></div></button>`;
+      }).join('')}</div>` : `<div class="empty">الكتالوج لسه فاضي — صاحب المحل بيضيف القطع.</div>`}
       ${PUB.cart.length ? `<div class="cartbar" style="bottom:14px"><div class="in"><b>${num(PUB.cart.reduce((a, l) => a + l.qty, 0))}</b>
-        <div class="t">ÙÙ Ø§ÙØ³ÙØ©</div><button id="pubcheck">ØªÙÙ Ø§ÙØ·ÙØ¨</button></div></div>` : ''}
+        <div class="t">في السلة</div><button id="pubcheck">تمّ الطلب</button></div></div>` : ''}
     </div>
 
-    ${rest.length ? `<div class="pubsec"><h2>Ø´ÙÙ Ø§ÙÙØ­Ù</h2><p class="sub">ÙÙØ¯ÙÙÙØ§Øª ÙÙ Ø¯Ø§Ø®Ù SHAHIN Store</p>
+    ${rest.length ? `<div class="pubsec"><h2>شوف المحل</h2><p class="sub">فيديوهات من داخل SHAHIN Store</p>
       <div class="pvids">${rest.map((v) => `<video src="${esc(v)}" muted loop playsinline preload="metadata" controls></video>`).join('')}</div></div>` : ''}
 
     <div class="puffoot">
       <div class="fl">SHAHIN STORE</div>
       ${PUB.st.address ? `<div>${esc(PUB.st.address)}</div>` : ''}
-      ${PUB.st.phone ? `<div>ÙÙØ§ÙÙØ§Øª: <span dir="ltr">${esc(PUB.st.phone)}</span></div>` : ''}
-      <div style="margin-top:8px">Ø§ÙØ·ÙØ¨ Ø¹ÙÙ ÙØ§ØªØ³Ø§Ø¨: <span dir="ltr">${esc(PUB.st.whatsapp || '+201151012426')}</span></div>
-      <div style="margin-top:10px;font-family:'Playfair Display',serif;font-style:italic;color:var(--golddim)">âStyle Starts Here.â</div>
+      ${PUB.st.phone ? `<div>مكالمات: <span dir="ltr">${esc(PUB.st.phone)}</span></div>` : ''}
+      <div style="margin-top:8px">الطلب على واتساب: <span dir="ltr">${esc(PUB.st.whatsapp || '+201151012426')}</span></div>
+      <div style="margin-top:10px;font-family:'Playfair Display',serif;font-style:italic;color:var(--golddim)">“Style Starts Here.”</div>
     </div>
   </div>`;
   $$('[data-pcat]').forEach((b) => b.onclick = () => { PUB.cat = b.dataset.pcat || null; pubRender(); });
@@ -759,10 +759,10 @@ function pubAdd(it) {
   if (!it) return;
   const v = vs(it);
   if (v.length) {
-    const m = modal(`<h3><span>${esc(it.name)}</span><button class="x" data-close="1">â</button></h3>
-      <p class="muted" style="margin:0 0 8px;font-size:12px">Ø§Ø®ØªØ§Ø± Ø§ÙÙÙØ§Ø³ / Ø§ÙÙÙÙ</p>
+    const m = modal(`<h3><span>${esc(it.name)}</span><button class="x" data-close="1">✕</button></h3>
+      <p class="muted" style="margin:0 0 8px;font-size:12px">اختار المقاس / اللون</p>
       <div class="sizebtns">${v.map((x, i) => `<button data-pv="${i}" ${it.track_stock && (Number(x.q) || 0) <= 0 ? 'disabled' : ''}>
-        ${esc(labelOf(x) || 'ÙÙØ§Ø³ ÙØ§Ø­Ø¯')}<small>${vp(x) != null ? money(vp(x)) : 'Ø§Ø³Ø£Ù Ø¹ÙÙ Ø§ÙØ³Ø¹Ø±'}</small></button>`).join('')}</div>`);
+        ${esc(labelOf(x) || 'مقاس واحد')}<small>${vp(x) != null ? money(vp(x)) : 'اسأل على السعر'}</small></button>`).join('')}</div>`);
     $$('[data-pv]', m).forEach((b) => b.onclick = () => { pubPush(it, v[Number(b.dataset.pv)]); m.remove(); });
     return;
   }
@@ -774,29 +774,29 @@ function pubPush(it, v) {
   const price = v ? vp(v) : (it.price == null ? null : Number(it.price));
   const key = it.id + '|' + label;
   const line = PUB.cart.find((l) => l.key === key);
-  if (line) { if (line.qty >= 20) return toast('Ø§ÙÙÙÙØ© ÙØ¨ÙØ±Ø©'); line.qty += 1; }
+  if (line) { if (line.qty >= 20) return toast('الكمية كبيرة'); line.qty += 1; }
   else {
-    if (PUB.cart.length >= 25) return toast('Ø§ÙØ³ÙØ© ÙØ¨ÙØ±Ø© Ø£ÙÙ');
+    if (PUB.cart.length >= 25) return toast('السلة كبيرة أوي');
     PUB.cart.push({ key, id: it.id, name: it.name, label, price, qty: 1, s: v ? v.s || '' : '', c: v ? v.c || '' : '' });
   }
-  toast('Ø§ØªØ¶Ø§Ù ÙÙØ³ÙØ©');
+  toast('اتضاف للسلة');
   pubRender();
 }
 
 function pubCheckout() {
   const total = PUB.cart.reduce((a, l) => a + (l.price != null ? l.price * l.qty : 0), 0);
-  const m = modal(`<h3><span>Ø¥ØªÙØ§Ù Ø§ÙØ·ÙØ¨</span><button class="x" data-close="1">â</button></h3>
-    ${PUB.cart.map((l) => `<div class="cartline"><div class="nm"><b>${esc(l.name)}</b><span>${esc(l.label)}${l.label ? ' Â· ' : ''}${num(l.qty)} Ã ${l.price == null ? 'Ø§Ø³Ø£Ù Ø¹ÙÙ Ø§ÙØ³Ø¹Ø±' : money(l.price)}</span></div>
-      <div class="qty"><button data-pm="${esc(l.key)}">â</button><b>${num(l.qty)}</b><button data-pp="${esc(l.key)}">+</button></div></div>`).join('')}
-    <div class="f" style="margin-top:10px"><label>Ø§ÙØ§Ø³Ù</label><input id="pn" placeholder="Ø§Ø³ÙÙ"></div>
-    <div class="f"><label>Ø±ÙÙ Ø§ÙØªÙÙÙÙÙ</label><input id="pp" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
-    <div class="f"><label>Ø·Ø±ÙÙØ© Ø§ÙØ§Ø³ØªÙØ§Ù</label>
-      <div class="f2"><button class="btn ghost sm" id="mpick">Ø§Ø³ØªÙØ§Ù ÙÙ Ø§ÙÙØ­Ù</button><button class="btn ghost sm" id="mdel">ØªÙØµÙÙ</button></div></div>
-    <div class="f" id="addrbox" style="display:none"><label>Ø§ÙØ¹ÙÙØ§Ù ÙÙØªÙØµÙÙ</label><input id="pa" placeholder="Ø§ÙØ´Ø§Ø±Ø¹ ÙØ§ÙØ¹ÙØ§ÙØ© Ø§ÙÙÙÙØ²Ø©"></div>
-    <div class="f"><label>ÙÙØ§Ø­Ø¸Ø© (Ø§Ø®ØªÙØ§Ø±Ù)</label><input id="pnote" placeholder="Ø§ÙÙÙØ§Ø³ Ø§ÙÙÙ ÙØ­ØªØ§Ø¬ÙØ ÙÙÙ ØªØ§ÙÙ..."></div>
-    ${total ? `<div class="total"><span>Ø§ÙØ¥Ø¬ÙØ§ÙÙ (Ø§ÙØ£Ø³Ø¹Ø§Ø± Ø§ÙÙØªØ§Ø­Ø©)</span><b>${money(total)}</b></div>` : '<p class="muted" style="font-size:11.5px">Ø§ÙØ£Ø³Ø¹Ø§Ø± Ø¨ØªØªØ£ÙØ¯ Ø¹ÙÙ ÙØ§ØªØ³Ø§Ø¨.</p>'}
-    <button class="btn wide" id="psend">ØªØ£ÙÙØ¯ Ø§ÙØ·ÙØ¨</button>
-    <p class="muted" style="font-size:11px;text-align:center;margin:8px 0 0">Ø§ÙØ·ÙØ¨ ÙÙÙØµÙ ÙÙÙØ­ÙØ ÙÙÙØªÙØªØ­ ÙØ§ØªØ³Ø§Ø¨ Ø¨Ø±Ø³Ø§ÙØ© Ø¬Ø§ÙØ²Ø©.</p>`);
+  const m = modal(`<h3><span>إتمام الطلب</span><button class="x" data-close="1">✕</button></h3>
+    ${PUB.cart.map((l) => `<div class="cartline"><div class="nm"><b>${esc(l.name)}</b><span>${esc(l.label)}${l.label ? ' · ' : ''}${num(l.qty)} × ${l.price == null ? 'اسأل على السعر' : money(l.price)}</span></div>
+      <div class="qty"><button data-pm="${esc(l.key)}">−</button><b>${num(l.qty)}</b><button data-pp="${esc(l.key)}">+</button></div></div>`).join('')}
+    <div class="f" style="margin-top:10px"><label>الاسم</label><input id="pn" placeholder="اسمك"></div>
+    <div class="f"><label>رقم التليفون</label><input id="pp" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
+    <div class="f"><label>طريقة الاستلام</label>
+      <div class="f2"><button class="btn ghost sm" id="mpick">استلام من المحل</button><button class="btn ghost sm" id="mdel">توصيل</button></div></div>
+    <div class="f" id="addrbox" style="display:none"><label>العنوان للتوصيل</label><input id="pa" placeholder="الشارع والعلامة المميزة"></div>
+    <div class="f"><label>ملاحظة (اختياري)</label><input id="pnote" placeholder="المقاس اللي محتاجه، لون تاني..."></div>
+    ${total ? `<div class="total"><span>الإجمالي (الأسعار المتاحة)</span><b>${money(total)}</b></div>` : '<p class="muted" style="font-size:11.5px">الأسعار بتتأكد على واتساب.</p>'}
+    <button class="btn wide" id="psend">تأكيد الطلب</button>
+    <p class="muted" style="font-size:11px;text-align:center;margin:8px 0 0">الطلب هيوصل للمحل، وهيتفتح واتساب برسالة جاهزة.</p>`);
   $$('[data-pp]', m).forEach((b) => b.onclick = () => { const l = PUB.cart.find((x) => x.key === b.dataset.pp); l.qty += 1; m.remove(); pubCheckout(); });
   $$('[data-pm]', m).forEach((b) => b.onclick = () => { const l = PUB.cart.find((x) => x.key === b.dataset.pm); l.qty -= 1; if (l.qty <= 0) PUB.cart = PUB.cart.filter((x) => x.key !== l.key); m.remove(); pubCheckout(); });
   $('#mpick', m).onclick = () => { PUB.mode = 'pickup'; $('#addrbox', m).style.display = 'none'; };
@@ -806,14 +806,14 @@ function pubCheckout() {
     const phone = $('#pp', m).value.trim();
     const address = ($('#pa', m) && $('#pa', m).value.trim()) || '';
     const note = $('#pnote', m).value.trim();
-    if (name.length < 2) return toast('Ø§ÙØªØ¨ Ø§Ø³ÙÙ');
-    if (phone.replace(/\D/g, '').length < 8) return toast('Ø±ÙÙ Ø§ÙØªÙÙÙÙÙ ÙØ´ ØµØ­ÙØ­');
-    if (PUB.mode === 'delivery' && address.length < 4) return toast('Ø§ÙØªØ¨ Ø§ÙØ¹ÙÙØ§Ù ÙÙØªÙØµÙÙ');
-    const btn = $('#psend', m); btn.disabled = true; btn.textContent = 'Ø¨ÙØ¨Ø¹Øªâ¦';
+    if (name.length < 2) return toast('اكتب اسمك');
+    if (phone.replace(/\D/g, '').length < 8) return toast('رقم التليفون مش صحيح');
+    if (PUB.mode === 'delivery' && address.length < 4) return toast('اكتب العنوان للتوصيل');
+    const btn = $('#psend', m); btn.disabled = true; btn.textContent = 'بيبعت…';
     const payload = PUB.cart.map((l) => ({ id: l.id, s: l.s || '', c: l.c || '', qty: l.qty }));
-    const wa = waLink(orderText() + '\n\nØ§ÙØ§Ø³Ù: ' + name + '\nØ§ÙØªÙÙÙÙÙ: ' + phone + (address ? '\nØ§ÙØ¹ÙÙØ§Ù: ' + address : '') + (note ? '\nÙÙØ§Ø­Ø¸Ø©: ' + note : ''));
+    const wa = waLink(orderText() + '\n\nالاسم: ' + name + '\nالتليفون: ' + phone + (address ? '\nالعنوان: ' + address : '') + (note ? '\nملاحظة: ' + note : ''));
     const { data, error } = await sb.rpc('place_order', { p_name: name, p_phone: phone, p_note: note, p_mode: PUB.mode, p_address: address, p_items: payload });
-    if (error) { toast(errm(error)); btn.disabled = false; btn.textContent = 'ØªØ£ÙÙØ¯ Ø§ÙØ·ÙØ¨'; return; }
+    if (error) { toast(errm(error)); btn.disabled = false; btn.textContent = 'تأكيد الطلب'; return; }
     m.remove();
     PUB.done = { code: (data && data.code) || '', phone, wa };
     PUB.cart = [];
