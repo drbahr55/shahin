@@ -3,6 +3,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SB_URL = '__SB_URL__';
 const SB_KEY = '__SB_KEY__';
 const sb = createClient(SB_URL, SB_KEY);
+const MEDIA_BASE = SB_URL + '/storage/v1/object/public/shahin-media/';
+const media = (p) => (!p ? p : (/^https?:|^data:|^blob:/.test(p) ? p : MEDIA_BASE + String(p).replace(/^\.?\//, '')));
 const DOMAIN = '@shahin.local';
 
 const S = {
@@ -226,7 +228,7 @@ function cashierView(main) {
       const badge = !ok ? 'بدون سعر' : out ? 'خلصان' : (st != null ? 'متاح ' + num(st) : '');
       return `<button class="it" data-add="${it.id}" ${out ? 'disabled' : ''}>
         ${badge ? `<span class="st ${!ok || out ? 'out' : low ? 'low' : ''}">${badge}</span>` : ''}
-        ${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">` : `<div style="aspect-ratio:3/4;background:var(--card2)"></div>`}
+        ${it.img ? `<img src="${esc(media(it.img))}" alt="${esc(it.name)}" loading="lazy">` : `<div style="aspect-ratio:3/4;background:var(--card2)"></div>`}
         <div class="body"><b>${esc(it.name)}</b><div class="pr">${priceText(it)}</div></div>
       </button>`;
     }).join('')}</div>` : `<div class="empty">${S.items.length ? 'مفيش نتائج للبحث' : 'لسه مفيش أصناف. روح «الأصناف» وضيف أول صنف بصورته ومقاساته.'}</div>`}
@@ -334,7 +336,7 @@ function itemsView(main) {
     </div>
     ${groups.map((g) => `<div class="card"><h3>${esc(g.c)} <span class="badge">${g.rows.length}</span></h3>
       ${g.rows.map((it) => `<div class="lrow ${it.active ? '' : 'off'}" data-edit="${it.id}">
-        ${it.img ? `<img src="${esc(it.img)}" style="width:42px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">` : ''}
+        ${it.img ? `<img src="${esc(media(it.img))}" style="width:42px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">` : ''}
         <div class="nm"><b>${esc(it.name)}</b><span>${priceText(it)}${it.track_stock ? ' · مخزون ' + num(stockOf(it)) : ''} · ${vs(it).length} مقاس</span></div>
         <button class="mini ${it.active ? 'on' : ''}" data-toggle="${it.id}">${it.active ? 'ظاهر' : 'مخفي'}</button>
         <span class="mini">تعديل</span>
@@ -371,7 +373,7 @@ function itemForm(it) {
       <datalist id="catlist">${cats().map((c) => `<option value="${esc(c)}">`).join('')}</datalist></div>
     <div class="f"><label>صورة الصنف</label>
       <div class="row" style="gap:8px">
-        ${it && it.img ? `<img id="iprev" src="${esc(it.img)}" style="width:56px;height:74px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">` : `<img id="iprev" style="display:none;width:56px;height:74px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`}
+        ${it && it.img ? `<img id="iprev" src="${esc(media(it.img))}" style="width:56px;height:74px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">` : `<img id="iprev" style="display:none;width:56px;height:74px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`}
         <input type="file" id="ifile" accept="image/*" style="display:none">
         <button class="btn ghost sm" id="ipick" type="button">صوّر أو اختار صورة</button>
       </div>
@@ -705,7 +707,7 @@ function pubRender() {
     </div>
     ${PUB.st.hours ? `<div class="pubhours">مواعيد العمل: ${esc(PUB.st.hours)}</div>` : ''}
     <div class="pubhero">
-      ${hero ? `<video src="${esc(hero)}" autoplay muted loop playsinline></video>` : ''}
+      ${hero ? `<video src="${esc(media(hero))}" autoplay muted loop playsinline></video>` : ''}
       <div class="in">
         <div class="s">S</div>
         <h1>SHAHIN</h1><span class="st">STORE</span>
@@ -731,7 +733,7 @@ function pubRender() {
       ${list.length ? `<div class="grid">${list.map((it) => {
         const p = pubPriceOf(it);
         return `<button class="it" data-padd="${it.id}">
-          ${it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">` : `<div style="aspect-ratio:3/4;background:var(--card2)"></div>`}
+          ${it.img ? `<img src="${esc(media(it.img))}" alt="${esc(it.name)}" loading="lazy">` : `<div style="aspect-ratio:3/4;background:var(--card2)"></div>`}
           <div class="body"><b>${esc(it.name)}</b><div class="pr">${p == null ? 'اسأل على السعر' : 'من ' + num(p) + ' ج.م'}</div></div></button>`;
       }).join('')}</div>` : `<div class="empty">الكتالوج لسه فاضي — صاحب المحل بيضيف القطع.</div>`}
       ${PUB.cart.length ? `<div class="cartbar" style="bottom:14px"><div class="in"><b>${num(PUB.cart.reduce((a, l) => a + l.qty, 0))}</b>
@@ -739,7 +741,7 @@ function pubRender() {
     </div>
 
     ${rest.length ? `<div class="pubsec"><h2>شوف المحل</h2><p class="sub">فيديوهات من داخل SHAHIN Store</p>
-      <div class="pvids">${rest.map((v) => `<video src="${esc(v)}" muted loop playsinline preload="metadata" controls></video>`).join('')}</div></div>` : ''}
+      <div class="pvids">${rest.map((v) => `<video src="${esc(media(v))}" muted loop playsinline preload="metadata" controls></video>`).join('')}</div></div>` : ''}
 
     <div class="puffoot">
       <div class="fl">SHAHIN STORE</div>
