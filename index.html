@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.v8.css">
 <style>
 /* زر الرجوع */
@@ -25,11 +25,22 @@
 .backbtn[hidden]{display:none!important}
 body.hasback .wrap{padding-top:60px}
 body.public .backbtn{top:calc(12px + env(safe-area-inset-top));z-index:70;background:rgba(10,10,11,.96);border-color:#D8B45A}
+/* توقيع البراند */
+.login{flex-direction:column}
+.credit{display:flex;flex-direction:column;align-items:center;gap:5px;padding:18px 12px 6px;text-align:center;opacity:1;font-style:normal}
+.credit .wm{font-family:"Aref Ruqaa","Noto Kufi Arabic",serif;font-size:20px;font-weight:700;line-height:1.6;
+  background:linear-gradient(180deg,#F7E7B0 0%,#D8B45A 45%,#A8873A 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 9px rgba(216,180,90,.28))}
+.credit .orn{display:flex;align-items:center;gap:8px;color:#8A7233;font-size:9px;font-style:normal}
+.credit .orn:before,.credit .orn:after{content:"";width:34px;height:1px;background:linear-gradient(90deg,transparent,#8A7233)}
+.credit .orn:after{background:linear-gradient(270deg,transparent,#8A7233)}
 </style>
 </head>
 <body>
 <div id="app"><div class="boot"><div class="mark">S</div><div class="nm">SHAHIN</div><div class="ld">بيتحمّل…</div></div></div>
 <script type="module" src="app.v9.js"></script>
 <script type="module" src="back.v9.js"></script>
+<script type="module" src="brand.v9.js"></script>
 </body>
 </html>
