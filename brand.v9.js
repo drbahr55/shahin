@@ -11,3 +11,8 @@
   new MutationObserver(paint).observe(document.body, { childList: true, subtree: true });
   paint();
 })();
+
+/* تسجيل service worker عشان إشعارات الطلبات */
+if ('serviceWorker' in navigator && !/shop=1/.test(location.search)) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+}
