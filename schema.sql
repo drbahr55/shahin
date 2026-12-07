@@ -273,3 +273,11 @@ drop policy if exists photos_read on storage.objects;
 drop policy if exists photos_write on storage.objects;
 create policy photos_read on storage.objects for select using (bucket_id = 'photos');
 create policy photos_write on storage.objects for insert to authenticated with check (bucket_id = 'photos');
+
+-- ===== public media bucket (catalogue photos + shop videos) =====
+insert into storage.buckets (id, name, public) values ('shahin-media','shahin-media', true)
+on conflict (id) do update set public = true;
+drop policy if exists "shahin media read" on storage.objects;
+create policy "shahin media read" on storage.objects for select using (bucket_id = 'shahin-media');
+drop policy if exists "shahin media write" on storage.objects;
+create policy "shahin media write" on storage.objects for insert to authenticated with check (bucket_id = 'shahin-media');
