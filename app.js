@@ -8,6 +8,7 @@ const MEDIA_MAP = {};
 async function loadMediaMap(){ try { const r = await fetch(SB_URL + '/storage/v1/object/list/shahin-media', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify({ prefix: '', limit: 300 }) }); const j = await r.json(); (Array.isArray(j) ? j : []).forEach((o) => { const k = String(o.name || '').replace(/^\d+-/, ''); if (k) MEDIA_MAP[k] = o.name; }); } catch (e) {} }
 const media = (p) => { if (!p) return p; if (/^https?:|^data:|^blob:/.test(p)) return p; const rel = String(p).replace(/^\.?\//, ''); const base = rel.split('/').pop(); const real = MEDIA_MAP[base] || MEDIA_MAP[rel] || rel; return MEDIA_BASE + real; };
 const DOMAIN = '@shahin.local';
+const CREDIT = '<div class="credit">Designed by Dr. Bahrawy</div>';
 
 const S = {
   me: null, items: [], cart: [], page: 'home', q: '', iq: '', cat: 'all',
@@ -105,7 +106,7 @@ function loginView(err = '') {
     <div class="f"><label>كلمة المرور</label><input id="lp" type="password" autocomplete="current-password" dir="ltr" placeholder="••••••"></div>
     <button class="btn wide" id="lgo">دخول</button>
     <p class="muted" style="font-size:11px;text-align:center;margin:12px 0 0">دخول صاحب المحل</p>
-  </div></div>`;
+  </div>${CREDIT}</div>`;
   const go = async () => {
     const u = $('#lu').value.trim().toLowerCase();
     const p = $('#lp').value;
@@ -184,6 +185,7 @@ function render() {
   else if (S.page === 'orders') ordersView(m);
   else if (S.page === 'reports') reportView(m);
   else if (S.page === 'settings') settingsView(m);
+  m.insertAdjacentHTML('beforeend', CREDIT);
   paintCart();
 }
 
@@ -749,6 +751,7 @@ function pubRender() {
       ${PUB.st.phone ? `<div>مكالمات: <span dir="ltr">${esc(PUB.st.phone)}</span></div>` : ''}
       <div style="margin-top:8px">الطلب على واتساب: <span dir="ltr">${esc(PUB.st.whatsapp || '+201151012426')}</span></div>
       <div style="margin-top:10px;font-family:'Playfair Display',serif;font-style:italic;color:var(--golddim)">“Style Starts Here.”</div>
+      <div class="credit">Designed by Dr. Bahrawy</div>
     </div>
   </div>`;
   $$('[data-pcat]').forEach((b) => b.onclick = () => { PUB.cat = b.dataset.pcat || null; pubRender(); });
