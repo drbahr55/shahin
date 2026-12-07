@@ -248,6 +248,7 @@ body.public{background:var(--bg)}
 .it:active .ask{background:var(--gold);color:#141008}
 
 /* hero video play fallback */
-.heroplay{position:absolute;z-index:3;bottom:96px;inset-inline-start:20px;width:44px;height:44px;border-radius:50%;
+.heroplay[hidden]{display:none}
+.heroplay{position:absolute;z-index:3;top:70px;inset-inline-start:16px;width:40px;height:40px;border-radius:50%;
   border:1px solid var(--gold);background:rgba(10,10,11,.55);color:var(--gold);font-size:15px;line-height:1;
   display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
