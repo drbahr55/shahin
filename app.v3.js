@@ -847,7 +847,8 @@ function pubRender() {
         const p = pubPriceOf(it);
         return `<button class="it" data-padd="${it.id}">
           ${it.img ? `<img src="${esc(media(it.img))}" alt="${esc(it.name)}" loading="lazy">` : `<div style="aspect-ratio:3/4;background:var(--card2)"></div>`}
-          <div class="body"><b>${esc(it.name)}</b><div class="pr">${p == null ? 'اسأل على السعر' : 'من ' + num(p) + ' ج.م'}</div></div></button>`;
+          <div class="body"><b>${esc(it.name)}</b><div class="pr">${p == null ? 'اسأل على السعر' : 'من ' + num(p) + ' ج.م'}</div>
+            <span class="ask">اطلب ›</span></div></button>`;
       }).join('')}</div>` : `<div class="empty">الكتالوج لسه فاضي — صاحب المحل بيضيف القطع.</div>`}
       ${PUB.cart.length ? `<div class="cartbar" style="bottom:14px"><div class="in"><b>${num(PUB.cart.reduce((a, l) => a + l.qty, 0))}</b>
         <div class="t">في السلة</div><button id="pubcheck">تمّ الطلب</button></div></div>` : ''}
@@ -877,7 +878,7 @@ function pubAdd(it) {
   if (v.length) {
     const m = modal(`<h3><span>${esc(it.name)}</span><button class="x" data-close="1">✕</button></h3>
       <p class="muted" style="margin:0 0 8px;font-size:12px">اختار المقاس / اللون</p>
-      <div class="sizebtns">${v.map((x, i) => `<button data-pv="${i}" ${it.track_stock && (Number(x.q) || 0) <= 0 ? 'disabled' : ''}>
+      <div class="sizebtns">${v.map((x, i) => `<button data-pv="${i}">
         ${esc(labelOf(x) || 'مقاس واحد')}<small>${vp(x) != null ? money(vp(x)) : 'اسأل على السعر'}</small></button>`).join('')}</div>`);
     $$('[data-pv]', m).forEach((b) => b.onclick = () => { pubPush(it, v[Number(b.dataset.pv)]); m.remove(); });
     return;
