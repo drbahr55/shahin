@@ -191,20 +191,41 @@ function render() {
 
 function homeView(main) {
   const t = S.today || { total: 0, count: 0 };
-  const low = S.items.filter((it) => { const s = stockOf(it); return s != null && s <= 3; }).length;
+  const low = S.items.filter((it) => { const s = stockOf(it); return s != null && s <= 3; });
+  const withImg = S.items.filter((it) => it.img);
+  const newest = withImg.slice(-10).reverse();
+  const hero = newest[0];
+  const day = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
   main.innerHTML = `
-    <h2 class="pg">أهلاً ${esc((S.me.full_name || '').split(' ')[0])}<span>${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })}</span></h2>
+    <div class="hero">
+      ${hero ? `<img class="heroimg" src="${esc(media(hero.img))}" alt="">` : ''}
+      <div class="heroin">
+        <div class="hi">أهلاً ${esc((S.me.full_name || '').split(' ')[0])}</div>
+        <div class="hs">${day}</div>
+        <div class="hrow">
+          <div><b>${money(t.total)}</b><span>مبيعات النهارده</span></div>
+          <div><b>${num(t.count)}</b><span>فواتير</span></div>
+          <div><b>${num(S.items.length)}</b><span>صنف</span></div>
+        </div>
+      </div>
+    </div>
     <div class="tiles">
       <button class="tile" data-go="cashier"><span class="ic">⌂</span><b>كاشير بيع</b><span>بيع سريع وفاتورة</span></button>
       <button class="tile" data-go="orders"><span class="ic">✉</span><b>الطلبات</b><span>طلبات لينك العميل</span></button>
       <button class="tile" data-go="items"><span class="ic">▤</span><b>الأصناف والمخزون</b><span>مقاسات وألوان وأسعار</span></button>
       <button class="tile" data-go="reports"><span class="ic">◱</span><b>التقارير</b><span>اليوم والشهر والأكثر مبيعاً</span></button>
     </div>
-    <div class="card" style="margin-top:12px"><h3>النهارده <span class="badge">${num(t.count)} فاتورة</span></h3>
-      <div class="stats">
-        <div class="stat"><b>${money(t.total)}</b><span>إجمالي المبيعات</span></div>
-        <div class="stat"><b>${num(low)}</b><span>أصناف مخزونها قرب يخلص</span></div>
-      </div>
+    ${newest.length ? `<div class="sect">
+      <div class="secth"><h3>أحدث الأصناف</h3><button class="more" data-go="items">كل الأصناف ›</button></div>
+      <div class="hstrip">${newest.map((it) => `<button class="pcard" data-go="items">
+        <div class="pimg"><img src="${esc(media(it.img))}" alt="${esc(it.name)}" loading="lazy"></div>
+        <b>${esc(it.name)}</b>
+        <span>${hasPrice(it) ? money(pricesOf(it)[0]) : 'اسأل على السعر'}</span>
+      </button>`).join('')}</div>
+    </div>` : ''}
+    <div class="card"><h3>مخزون قرب يخلص <span class="badge">${num(low.length)}</span></h3>
+      ${low.length ? `<div class="lowlist">${low.slice(0, 6).map((it) => `<button class="lowrow" data-go="items">
+        <span>${esc(it.name)}</span><b>${num(stockOf(it))}</b></button>`).join('')}</div>` : `<div class="empty sm">كل الأصناف مخزونها تمام</div>`}
     </div>`;
   $$('[data-go]').forEach((b) => b.onclick = () => { S.page = b.dataset.go; render(); });
 }
