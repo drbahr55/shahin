@@ -128,6 +128,7 @@ async function loadAll() {
   const [it, st] = await Promise.all([
     sb.from('items').select('*').order('sort').order('name'),
     sb.from('settings').select('*').eq('key', 'shop').maybeSingle(),
+    loadMediaMap(),
   ]);
   S.items = it.data || [];
   S.shop = (st.data && st.data.value) || {};
