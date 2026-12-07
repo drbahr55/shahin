@@ -4,7 +4,9 @@ const SB_URL = 'https://xiosgjflznjnqaspqjkm.supabase.co';
 const SB_KEY = 'sb_publishable_KFKdEFnZhpyT2QUzfpt4cQ_DOYKLMgU';
 const sb = createClient(SB_URL, SB_KEY);
 const MEDIA_BASE = SB_URL + '/storage/v1/object/public/shahin-media/';
-const media = (p) => (!p ? p : (/^https?:|^data:|^blob:/.test(p) ? p : MEDIA_BASE + String(p).replace(/^\.?\//, '')));
+const MEDIA_MAP = {};
+async function loadMediaMap(){ try { const r = await fetch(SB_URL + '/storage/v1/object/list/shahin-media', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify({ prefix: '', limit: 300 }) }); const j = await r.json(); (Array.isArray(j) ? j : []).forEach((o) => { const k = String(o.name || '').replace(/^\d+-/, ''); if (k) MEDIA_MAP[k] = o.name; }); } catch (e) {} }
+const media = (p) => { if (!p) return p; if (/^https?:|^data:|^blob:/.test(p)) return p; const rel = String(p).replace(/^\.?\//, ''); const base = rel.split('/').pop(); const real = MEDIA_MAP[base] || MEDIA_MAP[rel] || rel; return MEDIA_BASE + real; };
 const DOMAIN = '@shahin.local';
 
 const S = {
@@ -681,7 +683,7 @@ function waLink(text) { return 'https://wa.me/' + pubWa() + '?text=' + encodeURI
 async function pubBoot() {
   document.body.classList.add('public');
   $('#app').innerHTML = '<div class="boot"><div class="mark">S</div><div class="nm">SHAHIN</div><div class="ld">بيتحمّل…</div></div>';
-  const [m, s] = await Promise.all([sb.rpc('public_menu'), sb.rpc('public_settings')]);
+  const [m, s] = await Promise.all([sb.rpc('public_menu'), sb.rpc('public_settings'), loadMediaMap()]);
   PUB.menu = Array.isArray(m.data) ? m.data : [];
   PUB.st = (s.data && typeof s.data === 'object') ? s.data : {};
   pubRender();
