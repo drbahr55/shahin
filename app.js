@@ -8,8 +8,6 @@ const MEDIA_MAP = {};
 async function loadMediaMap(){ try { const r = await fetch(SB_URL + '/storage/v1/object/list/shahin-media', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify({ prefix: '', limit: 300 }) }); const j = await r.json(); (Array.isArray(j) ? j : []).forEach((o) => { const k = String(o.name || '').replace(/^\d+-/, ''); if (k) MEDIA_MAP[k] = o.name; }); } catch (e) {} }
 const media = (p) => { if (!p) return p; if (/^https?:|^data:|^blob:/.test(p)) return p; const rel = String(p).replace(/^\.?\//, ''); const base = rel.split('/').pop(); const real = MEDIA_MAP[base] || MEDIA_MAP[rel] || rel; return MEDIA_BASE + real; };
 const DOMAIN = '@shahin.local';
-const USER_ALIAS = { shahinstore: 'admin', owner: 'admin' };
-const acctName = (u) => USER_ALIAS[String(u || '').trim().toLowerCase()] || String(u || '').trim().toLowerCase();
 
 const S = {
   me: null, items: [], cart: [], page: 'home', q: '', iq: '', cat: 'all',
@@ -113,7 +111,7 @@ function loginView(err = '') {
     const p = $('#lp').value;
     if (!u || !p) return toast('اكتب اسم المستخدم وكلمة المرور');
     const btn = $('#lgo'); btn.disabled = true; btn.textContent = 'بيدخل…';
-    const { error } = await sb.auth.signInWithPassword({ email: acctName(u) + DOMAIN, password: p });
+    const { error } = await sb.auth.signInWithPassword({ email: u + DOMAIN, password: p });
     if (error) { btn.disabled = false; btn.textContent = 'دخول'; return loginView(errm(error)); }
     const ok = await loadMe();
     if (!ok) return loginView('الحساب متوقف. كلّم المدير.');
