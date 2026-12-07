@@ -196,3 +196,32 @@ body.public{background:var(--bg)}
 /* credit */
 .credit{text-align:center;font-family:"Playfair Display",serif;font-size:10.5px;letter-spacing:.18em;color:var(--golddim);opacity:.8;padding:16px 12px 4px}
 .login .credit{padding-top:14px}
+
+/* home polish */
+.hero{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px;background:linear-gradient(160deg,#17150F,#0D0C0B)}
+.heroimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,11,.12),rgba(10,10,11,.93))}
+.heroin{position:relative;z-index:2;padding:16px}
+.hi{font-size:15px;font-weight:700}
+.hs{font-size:11.5px;color:var(--muted);margin-top:2px}
+.hrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.hrow b{display:block;font-family:"Playfair Display",serif;font-size:17px;color:var(--gold2)}
+.hrow span{font-size:10.5px;color:var(--muted)}
+.sect{margin:4px 0 14px}
+.secth{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px}
+.secth h3{margin:0;font-size:14px}
+.secth .more{background:none;border:0;color:var(--gold);font-size:11.5px;padding:0}
+.hstrip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.hstrip::-webkit-scrollbar{display:none}
+.pcard{flex:0 0 116px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:0;text-align:start;display:flex;flex-direction:column}
+.pcard .pimg{aspect-ratio:3/4;overflow:hidden;background:var(--card2)}
+.pcard img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard b{font-size:11.5px;padding:7px 8px 0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard span{font-size:10.5px;color:var(--gold);padding:2px 8px 8px}
+.lowlist{display:flex;flex-direction:column;gap:6px}
+.lowrow{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12px;text-align:start}
+.lowrow b{color:var(--gold2);font-size:12.5px}
+.empty.sm{padding:18px 10px;font-size:12px}
+.tile,.it,.pcard,.lowrow,.btn{transition:transform .14s ease,border-color .18s ease}
+.tile:active,.it:active,.pcard:active,.lowrow:active,.btn:active{transform:scale(.975)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
