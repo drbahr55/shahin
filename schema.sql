@@ -152,7 +152,7 @@ begin
         v_i := v_i + 1;
         if coalesce(v_elem->>'s','') = v_s and coalesce(v_elem->>'c','') = v_c then
           v_price := nullif(v_elem->>'p','')::numeric;
-          v_label := nullif(concat_ws(' Â· ', nullif(v_elem->>'s',''), nullif(v_elem->>'c','')), '');
+          v_label := nullif(concat_ws(' · ', nullif(v_elem->>'s',''), nullif(v_elem->>'c','')), '');
           exit;
         end if;
       end loop;
@@ -161,7 +161,7 @@ begin
       v_price := v_item.price;
       v_label := null;
     end if;
-    if v_price is null then raise exception 'ÙÙÙ ÙØ·Ø¹Ø© ÙÙ ØºÙØ± Ø³Ø¹Ø±. Ø­Ø¯ÙØ¯ Ø§ÙØ³Ø¹Ø± Ø§ÙØ£ÙÙ.'; end if;
+    if v_price is null then raise exception 'فيه قطعة من غير سعر. حدّد السعر الأول.'; end if;
     insert into public.sale_items (sale_id, item_id, name, label, price, qty, line_total)
       values (v_sale, v_item.id, v_item.name, v_label, v_price, v_qty, v_price * v_qty);
     v_total := v_total + v_price * v_qty;
@@ -206,8 +206,8 @@ declare
   v_id uuid; v_total numeric := 0; v_count numeric := 0; v_code text;
   r jsonb; v_item record; v_qty numeric; v_price numeric; v_label text; v_vars jsonb; v_elem jsonb;
 begin
-  if length(coalesce(trim(p_name),'')) < 2 then raise exception 'Ø§ÙØ§Ø³Ù ÙØ·ÙÙØ¨'; end if;
-  if length(regexp_replace(coalesce(p_phone,''), '[^0-9]', '', 'g')) < 8 then raise exception 'Ø±ÙÙ Ø§ÙØªÙÙÙÙÙ ÙØ´ ØµØ­ÙØ­'; end if;
+  if length(coalesce(trim(p_name),'')) < 2 then raise exception 'الاسم مطلوب'; end if;
+  if length(regexp_replace(coalesce(p_phone,''), '[^0-9]', '', 'g')) < 8 then raise exception 'رقم التليفون مش صحيح'; end if;
   if p_mode not in ('pickup','delivery') then p_mode := 'pickup'; end if;
   select 'O' || lpad((count(*) + 1)::text, 3, '0') into v_code from public.orders
     where created_at >= date_trunc('day', now());
@@ -225,7 +225,7 @@ begin
       for v_elem in select * from jsonb_array_elements(v_vars) loop
         if coalesce(v_elem->>'s','') = coalesce(r->>'s','') and coalesce(v_elem->>'c','') = coalesce(r->>'c','') then
           v_price := nullif(v_elem->>'p','')::numeric;
-          v_label := nullif(concat_ws(' Â· ', nullif(v_elem->>'s',''), nullif(v_elem->>'c','')), '');
+          v_label := nullif(concat_ws(' · ', nullif(v_elem->>'s',''), nullif(v_elem->>'c','')), '');
           exit;
         end if;
       end loop;
@@ -248,12 +248,12 @@ create or replace function public.create_staff(p_username text, p_password text,
 returns uuid language plpgsql security definer set search_path = public, auth, extensions as $$
 declare uid uuid; email text;
 begin
-  if not public.is_admin() then raise exception 'ÙØ´ ÙØ³ÙÙØ­'; end if;
-  if p_role not in ('admin','cashier') then raise exception 'ÙØ¸ÙÙØ© ØºÙØ± ÙØ¹Ø±ÙÙØ©'; end if;
+  if not public.is_admin() then raise exception 'مش مسموح'; end if;
+  if p_role not in ('admin','cashier') then raise exception 'وظيفة غير معروفة'; end if;
   p_username := lower(trim(p_username));
-  if p_username !~ '^[a-z0-9._-]{3,32}$' then raise exception 'Ø§Ø³Ù Ø§ÙÙØ³ØªØ®Ø¯Ù ÙØ§Ø²Ù Ø­Ø±ÙÙ Ø§ÙØ¬ÙÙØ²Ù Ø£Ù Ø£Ø±ÙØ§Ù (3-32)'; end if;
-  if length(coalesce(p_password,'')) < 6 then raise exception 'ÙÙÙØ© Ø§ÙÙØ±ÙØ± 6 Ø­Ø±ÙÙ Ø¹ÙÙ Ø§ÙØ£ÙÙ'; end if;
-  if exists(select 1 from public.profiles where username = p_username) then raise exception 'Ø§Ø³Ù Ø§ÙÙØ³ØªØ®Ø¯Ù ÙØ­Ø¬ÙØ²'; end if;
+  if p_username !~ '^[a-z0-9._-]{3,32}$' then raise exception 'اسم المستخدم لازم حروف انجليزي أو أرقام (3-32)'; end if;
+  if length(coalesce(p_password,'')) < 6 then raise exception 'كلمة المرور 6 حروف على الأقل'; end if;
+  if exists(select 1 from public.profiles where username = p_username) then raise exception 'اسم المستخدم محجوز'; end if;
   email := p_username || '@shahin.local';
   uid := gen_random_uuid();
   insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data, is_sso_user, is_anonymous, confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current, phone_change, phone_change_token, reauthentication_token)
