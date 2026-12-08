@@ -1,5 +1,5 @@
 /* SHAHIN Store — service worker (إشعارات الطلبات + تحديث تلقائي) */
-const SW_VERSION = 'shahin-v3-2026-12-08';
+const SW_VERSION = 'shahin-v4-2026-12-08';
 const HTML_CACHE = 'shahin-html-' + SW_VERSION;
 
 self.addEventListener('install', () => { self.skipWaiting(); });
