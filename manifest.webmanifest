@@ -1,6 +1,6 @@
 {
-  "name": "SHAHIN Store",
-  "short_name": "SHAHIN",
+  "name": "شاهين ستور – إدارة",
+  "short_name": "إدارة شاهين",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
