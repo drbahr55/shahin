@@ -1,6 +1,7 @@
 /* SHAHIN Store — «ضيف على شاشتك» (برنامج المحل + المتجر) — ظاهر دايمًا */
 const ICQ = new URLSearchParams(location.search);
 const IC_SHOP = ICQ.get('shop') === '1' || /shop\.html$/i.test(location.pathname);
+const icIsStorePage = () => IC_SHOP || !!document.querySelector('.pubwrap');
 const icStandalone = () => (navigator.standalone === true) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 const icIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const icInApp = () => /(FBAN|FBAV|FB_IAB|Instagram|Line|WhatsApp|Snapchat|TikTok|Twitter)/i.test(navigator.userAgent);
@@ -45,7 +46,8 @@ function icStyle() {
 function icModal() {
   const wrap = document.createElement('div');
   wrap.id = 'icWrap';
-  const what = IC_SHOP ? 'المتجر' : 'البرنامج';
+  const storePage = icIsStorePage();
+  const what = storePage ? 'المتجر' : 'البرنامج';
   const steps = icIOS()
     ? `<div class="step"><b>1</b><span>افتح اللينك في <b>Safari</b> (مش من واتساب أو فيسبوك).</span></div>
        <div class="step"><b>2</b><span>اضغط زر <b>المشاركة</b> تحت (المربع اللي فيه سهم فوق).</span></div>
@@ -60,7 +62,7 @@ function icModal() {
     : '';
   wrap.innerHTML = `<div id="icCard">
       <h3>ضيف ${what} على شاشتك</h3>
-      <p>${IC_SHOP ? 'كده تفتح شاهين ستور بضغطة واحدة، زي أي تطبيق على موبايلك.' : 'كده تفتح برنامج إدارة المحل بضغطة واحدة، زي أي تطبيق على موبايلك.'}</p>
+      <p>${storePage ? 'كده تفتح شاهين ستور بضغطة واحدة، زي أي تطبيق على موبايلك.' : 'كده تفتح برنامج إدارة المحل بضغطة واحدة، زي أي تطبيق على موبايلك.'}</p>
       ${warn}${steps}
       ${icDeferred ? '<button class="gold" id="icGo">ضيف دلوقتي</button>' : ''}
       <button id="icClose">تمام</button>
@@ -75,10 +77,17 @@ function icModal() {
 
 function icChip() {
   if (icStandalone() || document.getElementById('icChip')) return;
+  const storePage = icIsStorePage();
+  if (storePage) {
+    try {
+      const l = document.querySelector('link[rel="manifest"]');
+      if (l && !/manifest-shop\.webmanifest/.test(l.getAttribute('href') || '')) l.setAttribute('href', 'manifest-shop.webmanifest');
+    } catch (e) {}
+  }
   icStyle();
   const b = document.createElement('button');
   b.id = 'icChip';
-  b.innerHTML = `<span class="ic">⬇</span><span>${IC_SHOP ? 'ضيف المتجر على شاشتك' : 'ضيف البرنامج على شاشتك'}</span>`;
+  b.innerHTML = `<span class="ic">⬇</span><span>${storePage ? 'ضيف المتجر على شاشتك' : 'ضيف البرنامج على شاشتك'}</span>`;
   b.onclick = () => { icStyle(); icModal(); };
   document.body.appendChild(b);
 }
