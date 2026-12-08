@@ -2,7 +2,7 @@
   "name": "شاهين ستور",
   "short_name": "شاهين ستور",
   "description": "متجر شاهين ستور — ملابس رجالي. Style Starts Here.",
-  "start_url": "./?shop=1",
+  "start_url": "./shop.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
