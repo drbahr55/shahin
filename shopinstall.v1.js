@@ -66,7 +66,7 @@ if (isShop) {
         <button id="shInstClose">تمام</button>
       </div>`;
     document.body.appendChild(wrap);
-    const close = () => wrap.remove();
+    const close = () => { wrap.remove(); try { localStorage.setItem('sh_inst_seen', '1'); } catch (e) {} };
     wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
     wrap.querySelector('#shInstClose').onclick = close;
     const go = wrap.querySelector('#shInstGo');
@@ -75,6 +75,7 @@ if (isShop) {
 
   function chip() {
     if (standalone() || document.getElementById('shInstChip')) return;
+    try { if (localStorage.getItem('sh_inst_seen') === '1') return; } catch (e) {}
     style();
     const b = document.createElement('button');
     b.id = 'shInstChip';
