@@ -1,0 +1,17 @@
+{
+  "name": "شاهين ستور",
+  "short_name": "شاهين ستور",
+  "description": "متجر شاهين ستور — ملابس رجالي. Style Starts Here.",
+  "start_url": "./?shop=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0B",
+  "theme_color": "#0A0A0B",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+  ]
+}
