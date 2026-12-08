@@ -1,6 +1,37 @@
-/* SHAHIN Store — service worker (إشعارات الطلبات) */
+/* SHAHIN Store — service worker (إشعارات الطلبات + تحديث تلقائي) */
+const SW_VERSION = 'shahin-v3-2026-12-08';
+const HTML_CACHE = 'shahin-html-' + SW_VERSION;
+
 self.addEventListener('install', () => { self.skipWaiting(); });
-self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => (k === HTML_CACHE ? null : caches.delete(k))));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data === 'SKIP_WAITING') self.skipWaiting();
+  if (e.data === 'VERSION') { try { e.source.postMessage({ version: SW_VERSION }); } catch (err) {} }
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.mode !== 'navigate') return;
+  e.respondWith((async () => {
+    try {
+      const fresh = await fetch(req, { cache: 'no-store' });
+      try { const c = await caches.open(HTML_CACHE); c.put(req, fresh.clone()); } catch (err) {}
+      return fresh;
+    } catch (err) {
+      const cached = await caches.match(req);
+      if (cached) return cached;
+      throw err;
+    }
+  })());
+});
 
 self.addEventListener('push', (e) => {
   let d = {};
@@ -9,14 +40,8 @@ self.addEventListener('push', (e) => {
   const body = d.body || 'في طلب جديد مستني — افتح البرنامج.';
   const url = d.url || './';
   e.waitUntil(self.registration.showNotification(title, {
-    body,
-    icon: './icon-192.png',
-    badge: './icon-192.png',
-    dir: 'rtl',
-    lang: 'ar',
-    tag: d.tag || 'shahin-order',
-    renotify: true,
-    data: { url },
+    body, icon: './icon.svg', badge: './icon.svg', dir: 'rtl', lang: 'ar',
+    tag: d.tag || 'shahin-order', renotify: true, data: { url },
   }));
 });
 
